@@ -4,9 +4,12 @@ import { SCHEMES } from '../data/schemes';
 import {
   addTrackerEntry,
   appendFormOrderLedger,
+  buildPrintableReceiptHtml,
   cycleOrderReceiptStatus,
   cycleTrackerStatus,
   DEFAULT_PREFERENCES,
+  formatApplicationReceiptText,
+  getReceiptVerificationCode,
   loadPreferences,
   removeFormOrderEntry,
   removeTrackerEntry,
@@ -236,4 +239,30 @@ test('citizenHubStorage manages preferences defaults, application tracker, and f
   ledger = removeFormOrderEntry(ledger, orderId);
   assert.equal(ledger.length, 0);
 });
+
+test('receipt generator formats bilingual text slip and HTML-escaped printable document', () => {
+  const sampleItem = {
+    id: 'trk-1734250000-ab12cd',
+    label: 'CM Kamal <Yojana>',
+    referenceNo: 'UP-2026-8812',
+    status: 'approved' as const,
+    savedAt: 1734250000000,
+  };
+
+  assert.equal(getReceiptVerificationCode(sampleItem), 'RR-AB12CD');
+
+  const enSlip = formatApplicationReceiptText(sampleItem, 'en');
+  assert.ok(enSlip.includes('RR-AB12CD'));
+  assert.ok(enSlip.includes('UP-2026-8812'));
+  assert.ok(enSlip.includes('Approved'));
+
+  const hiSlip = formatApplicationReceiptText(sampleItem, 'hi');
+  assert.ok(hiSlip.includes('स्वीकृत'));
+
+  const html = buildPrintableReceiptHtml(sampleItem, 'en');
+  assert.ok(html.includes('CM Kamal &lt;Yojana&gt;'));
+  assert.ok(!html.includes('CM Kamal <Yojana>'));
+  assert.ok(html.includes('UP-2026-8812'));
+});
+
 

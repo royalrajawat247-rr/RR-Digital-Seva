@@ -5,11 +5,14 @@ import {
   Check,
   Copy,
   Crown,
+  Download,
   FileCheck2,
   Lock,
   Mail,
   MessageCircle,
   Plus,
+  Printer,
+  ReceiptText,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
@@ -29,7 +32,10 @@ import {
 } from '../types';
 import {
   addTrackerEntry,
+  buildPrintableReceiptHtml,
   cycleTrackerStatus,
+  formatApplicationReceiptText,
+  getReceiptVerificationCode,
   loadApplicationTracker,
   removeTrackerEntry,
   resetAllSavedChecklists,
@@ -90,15 +96,20 @@ export const SupportTab: React.FC<SupportTabProps> = ({
   const [trackerLabel, setTrackerLabel] = useState('');
   const [trackerRefNo, setTrackerRefNo] = useState('');
   const [copiedTrackerId, setCopiedTrackerId] = useState<string | null>(null);
+  const [activeReceiptItem, setActiveReceiptItem] = useState<ApplicationTrackerItem | null>(null);
+  const [copiedSlip, setCopiedSlip] = useState(false);
 
   useEffect(() => {
-    if (!legalModal) return;
+    if (!legalModal && !activeReceiptItem) return;
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLegalModal(null);
+      if (e.key === 'Escape') {
+        setLegalModal(null);
+        setActiveReceiptItem(null);
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [legalModal]);
+  }, [legalModal, activeReceiptItem]);
 
   const handleCopyEmail = async () => {
     triggerHaptic(preferences.hapticFeedback);
@@ -173,6 +184,47 @@ export const SupportTab: React.FC<SupportTabProps> = ({
   const handleDeleteTracker = (id: string) => {
     triggerHaptic(preferences.hapticFeedback);
     setTrackerItems((prev) => removeTrackerEntry(prev, id));
+    if (activeReceiptItem?.id === id) {
+      setActiveReceiptItem(null);
+    }
+  };
+
+  const handleOpenReceipt = (item: ApplicationTrackerItem) => {
+    triggerHaptic(preferences.hapticFeedback);
+    setCopiedSlip(false);
+    setActiveReceiptItem(item);
+  };
+
+  const handlePrintReceipt = () => {
+    triggerHaptic(preferences.hapticFeedback);
+    window.print();
+  };
+
+  const handleDownloadReceiptHtml = (item: ApplicationTrackerItem) => {
+    triggerHaptic(preferences.hapticFeedback);
+    const html = buildPrintableReceiptHtml(item, lang);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const safeRef = item.referenceNo.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 32) || 'receipt';
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `RR-Receipt-${safeRef}.html`;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleCopyReceiptSlip = async (item: ApplicationTrackerItem) => {
+    triggerHaptic(preferences.hapticFeedback);
+    try {
+      await navigator.clipboard.writeText(formatApplicationReceiptText(item, lang));
+    } catch {
+      // Fallback visual confirmation
+    }
+    setCopiedSlip(true);
+    setTimeout(() => setCopiedSlip(false), 2200);
   };
 
   return (
@@ -446,24 +498,35 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                         >
                           {statusInfo[lang]}
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyTrackerRef(item)}
-                          data-testid={`copy-tracker-${item.id}`}
-                          className="h-[30px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white inline-flex items-center gap-1 transition-colors"
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
-                              <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" aria-hidden="true" />
-                              <span>{lang === 'hi' ? 'कॉपी करें' : 'Copy'}</span>
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenReceipt(item)}
+                            data-testid={`receipt-tracker-${item.id}`}
+                            className="h-[30px] px-2.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-[11px] font-semibold text-amber-200 inline-flex items-center gap-1 transition-colors"
+                          >
+                            <Printer className="w-3 h-3" aria-hidden="true" />
+                            <span>{lang === 'hi' ? 'रसीद / प्रिंट' : 'Receipt'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyTrackerRef(item)}
+                            data-testid={`copy-tracker-${item.id}`}
+                            className="h-[30px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white inline-flex items-center gap-1 transition-colors"
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
+                                <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" aria-hidden="true" />
+                                <span>{lang === 'hi' ? 'कॉपी करें' : 'Copy'}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </motion.li>
                   );
@@ -735,6 +798,144 @@ export const SupportTab: React.FC<SupportTabProps> = ({
             >
               {lang === 'hi' ? 'बंद करें' : 'Close'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 1-Tap Printable Citizen Receipt Slip Modal */}
+      {activeReceiptItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="receipt-modal-title"
+          data-testid="receipt-modal"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-slate-950 border border-amber-300/35 p-3 sm:p-4 shadow-2xl space-y-3 max-h-[90dvh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <ReceiptText className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <h3 id="receipt-modal-title" className="font-display text-[15px] font-bold text-white">
+                  {lang === 'hi' ? 'डिजिटल आवेदन रसीद जनरेटर' : 'Digital Receipt Generator'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveReceiptItem(null)}
+                aria-label="Close receipt dialog"
+                className="w-[34px] h-[34px] flex items-center justify-center rounded-lg hover:bg-white/10 text-slate-300"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Clean Printable Official-Style Slip */}
+            <article
+              id="printable-receipt-slip"
+              className="rounded-xl bg-white text-slate-950 border-2 border-slate-900 p-3.5 space-y-2.5 shadow-inner"
+            >
+              <div className="flex items-start justify-between gap-2 pb-2 border-b border-dashed border-slate-300">
+                <div>
+                  <p className="font-display text-[15px] font-extrabold text-slate-950 leading-tight">
+                    RR Digital Seva
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-600">
+                    {lang === 'hi'
+                      ? 'नागरिक आवेदन रसीद • RR Tech Labs'
+                      : 'Citizen Acknowledgement Slip • RR Tech Labs'}
+                  </p>
+                </div>
+                <span className="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[10px] font-bold text-slate-800 shrink-0">
+                  {getReceiptVerificationCode(activeReceiptItem)}
+                </span>
+              </div>
+
+              <dl className="space-y-1.5 text-[12px]">
+                <div className="flex items-start justify-between gap-3 py-1 border-b border-slate-200">
+                  <dt className="text-slate-600 shrink-0">
+                    {lang === 'hi' ? 'योजना / सेवा' : 'Scheme / Service'}
+                  </dt>
+                  <dd className="font-bold text-slate-950 text-right break-words">
+                    {activeReceiptItem.label}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3 py-1 border-b border-slate-200">
+                  <dt className="text-slate-600 shrink-0">
+                    {lang === 'hi' ? 'रसीद / आवेदन नं.' : 'Receipt / App No.'}
+                  </dt>
+                  <dd className="font-mono font-extrabold text-slate-950 text-right break-all">
+                    {activeReceiptItem.referenceNo}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3 py-1 border-b border-slate-200">
+                  <dt className="text-slate-600 shrink-0">
+                    {lang === 'hi' ? 'वर्तमान स्थिति' : 'Current Status'}
+                  </dt>
+                  <dd className="font-bold text-emerald-700 text-right">
+                    {(TRACKER_STATUS_STYLES[activeReceiptItem.status] || TRACKER_STATUS_STYLES.submitted)[lang]}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3 py-1">
+                  <dt className="text-slate-600 shrink-0">
+                    {lang === 'hi' ? 'दिनांक व समय' : 'Saved On'}
+                  </dt>
+                  <dd className="font-medium text-slate-800 text-right">
+                    {new Date(activeReceiptItem.savedAt).toLocaleString(
+                      lang === 'hi' ? 'hi-IN' : 'en-IN',
+                      { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+                    )}
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="pt-1.5 border-t border-dashed border-slate-300 text-[10px] text-slate-600 leading-relaxed">
+                {lang === 'hi'
+                  ? 'यह आपके डिवाइस पर सहेजी गई ऑफ़लाइन डिजिटल संदर्भ रसीद है। आधिकारिक सत्यापन संबंधित .gov.in पोर्टल पर मान्य होगा।'
+                  : 'Self-archived offline digital acknowledgement slip stored locally on your device. Official status applies on the respective .gov.in portal.'}
+              </p>
+            </article>
+
+            {/* 1-Tap Print / Download / Copy Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={handlePrintReceipt}
+                data-testid="receipt-print-btn"
+                className="h-[38px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Printer className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleDownloadReceiptHtml(activeReceiptItem)}
+                data-testid="receipt-download-btn"
+                className="h-[38px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'रसीद सेव' : 'Download'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleCopyReceiptSlip(activeReceiptItem)}
+                data-testid="receipt-copy-btn"
+                className="h-[38px] px-3 rounded-xl bg-white/12 hover:bg-white/20 border border-white/15 text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                {copiedSlip ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-300 shrink-0" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied!'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'स्लिप कॉपी' : 'Copy Slip'}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

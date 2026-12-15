@@ -2,6 +2,7 @@ import {
   ApplicationTrackerItem,
   AppPreferences,
   FormOrderLedgerEntry,
+  Language,
   TrackerStatus,
   WhatsAppReceiptStatus,
 } from '../types';
@@ -150,6 +151,117 @@ export function removeTrackerEntry(
   const next = current.filter((item) => item.id !== id);
   saveApplicationTracker(next);
   return next;
+}
+
+const STATUS_LABELS: Record<TrackerStatus, { en: string; hi: string }> = {
+  submitted: { en: 'Submitted', hi: 'दर्ज हुआ' },
+  in_review: { en: 'In Review', hi: 'जांच में' },
+  approved: { en: 'Approved', hi: 'स्वीकृत' },
+};
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function getReceiptVerificationCode(item: ApplicationTrackerItem): string {
+  const raw = item.id.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase();
+  return `RR-${raw || '000001'}`;
+}
+
+export function formatApplicationReceiptText(
+  item: ApplicationTrackerItem,
+  lang: Language
+): string {
+  const statusText = (STATUS_LABELS[item.status] || STATUS_LABELS.submitted)[lang];
+  const savedDate = new Date(item.savedAt).toLocaleString(
+    lang === 'hi' ? 'hi-IN' : 'en-IN',
+    { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+  );
+  const code = getReceiptVerificationCode(item);
+
+  if (lang === 'hi') {
+    return [
+      'RR Digital Seva • नागरिक आवेदन रसीद',
+      'प्रकाशक: RR Tech Labs',
+      `रसीद कोड: ${code}`,
+      `योजना / सेवा: ${item.label}`,
+      `आवेदन / रसीद नंबर: ${item.referenceNo}`,
+      `स्थिति: ${statusText}`,
+      `सहेजने की तिथि: ${savedDate}`,
+      'नोट: यह आपके डिवाइस पर सहेजी गई डिजिटल संदर्भ रसीद है। आधिकारिक सत्यापन संबंधित .gov.in पोर्टल पर मान्य होगा।',
+    ].join('\n');
+  }
+
+  return [
+    'RR Digital Seva • Citizen Acknowledgement Receipt',
+    'Publisher: RR Tech Labs',
+    `Receipt Code: ${code}`,
+    `Scheme / Service: ${item.label}`,
+    `Application / Receipt No.: ${item.referenceNo}`,
+    `Status: ${statusText}`,
+    `Saved On: ${savedDate}`,
+    'Note: Self-archived digital reference receipt stored on your device. Official status applies on the respective .gov.in portal.',
+  ].join('\n');
+}
+
+export function buildPrintableReceiptHtml(
+  item: ApplicationTrackerItem,
+  lang: Language
+): string {
+  const statusText = (STATUS_LABELS[item.status] || STATUS_LABELS.submitted)[lang];
+  const savedDate = new Date(item.savedAt).toLocaleString(
+    lang === 'hi' ? 'hi-IN' : 'en-IN',
+    { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+  );
+  const code = getReceiptVerificationCode(item);
+  const title =
+    lang === 'hi'
+      ? 'RR Digital Seva — नागरिक आवेदन रसीद'
+      : 'RR Digital Seva — Citizen Acknowledgement Receipt';
+
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(title)} (${escapeHtml(item.referenceNo)})</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .slip { max-width: 560px; margin: 0 auto; background: #fff; border: 2px solid #0f172a; border-radius: 12px; padding: 24px; }
+    .header { border-bottom: 1px dashed #94a3b8; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { font-weight: 800; font-size: 18px; }
+    .sub { font-size: 12px; color: #475569; margin-top: 2px; }
+    .code { font-family: monospace; font-weight: 700; font-size: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; padding: 4px 8px; border-radius: 6px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    .label { color: #475569; }
+    .val { font-weight: 700; text-align: right; word-break: break-all; }
+    .mono { font-family: monospace; font-size: 15px; }
+    .note { margin-top: 16px; font-size: 11px; color: #475569; line-height: 1.5; }
+    @media print { body { background: #fff; padding: 0; } .slip { border-width: 1.5px; } }
+  </style>
+</head>
+<body>
+  <article class="slip">
+    <div class="header">
+      <div>
+        <div class="brand">RR Digital Seva</div>
+        <div class="sub">${lang === 'hi' ? 'नागरिक आवेदन रसीद • RR Tech Labs' : 'Citizen Acknowledgement Slip • RR Tech Labs'}</div>
+      </div>
+      <span class="code">${escapeHtml(code)}</span>
+    </div>
+    <div class="row"><span class="label">${lang === 'hi' ? 'योजना / सेवा' : 'Scheme / Service'}</span><span class="val">${escapeHtml(item.label)}</span></div>
+    <div class="row"><span class="label">${lang === 'hi' ? 'रसीद / आवेदन नं.' : 'Receipt / App No.'}</span><span class="val mono">${escapeHtml(item.referenceNo)}</span></div>
+    <div class="row"><span class="label">${lang === 'hi' ? 'स्थिति' : 'Status'}</span><span class="val">${escapeHtml(statusText)}</span></div>
+    <div class="row"><span class="label">${lang === 'hi' ? 'दिनांक व समय' : 'Saved On'}</span><span class="val">${escapeHtml(savedDate)}</span></div>
+    <p class="note">${lang === 'hi' ? 'यह आपके डिवाइस पर सहेजी गई ऑफ़लाइन डिजिटल संदर्भ रसीद है। अंतिम सत्यापन संबंधित .gov.in पोर्टल पर मान्य होगा।' : 'Self-archived offline digital acknowledgement slip stored locally on your device. Official status applies on the respective .gov.in portal.'}</p>
+  </article>
+</body>
+</html>`;
 }
 
 /* Saved Form Requests Ledger */

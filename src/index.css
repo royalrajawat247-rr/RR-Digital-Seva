@@ -88,3 +88,27 @@ html.senior-text-mode main .text-\[15px\] {
   font-size: 18px !important;
   line-height: 1.35 !important;
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #printable-receipt-slip,
+  #printable-receipt-slip * {
+    visibility: visible !important;
+  }
+
+  #printable-receipt-slip {
+    position: fixed !important;
+    inset: 16px auto auto 16px !important;
+    width: calc(100% - 32px) !important;
+    max-width: 560px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 2px solid #0f172a !important;
+    box-shadow: none !important;
+    padding: 20px !important;
+  }
+}
+
