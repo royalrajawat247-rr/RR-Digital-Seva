@@ -94,9 +94,13 @@ export interface ApplicationTrackerItem {
   savedAt: number;
 }
 
+export type NotificationChannel = 'whatsapp' | 'sms';
+
 export interface AppPreferences {
   hapticFeedback: boolean;
   seniorLargeText: boolean;
+  deadlineAlerts: boolean;
+  alertChannel: NotificationChannel;
 }
 
 export type AgeRange = '18-25' | '26-40' | '41-59' | '60+';

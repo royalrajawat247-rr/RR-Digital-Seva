@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  Bell,
+  BellRing,
   BookmarkCheck,
   Check,
   Copy,
@@ -14,8 +16,10 @@ import {
   Printer,
   ReceiptText,
   RotateCcw,
+  Send,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Trash2,
   Type,
@@ -28,11 +32,13 @@ import {
   ApplicationTrackerItem,
   AppPreferences,
   Language,
+  NotificationChannel,
   TrackerStatus,
 } from '../types';
 import {
   addTrackerEntry,
   buildPrintableReceiptHtml,
+  buildSampleDeadlineAlert,
   cycleTrackerStatus,
   formatApplicationReceiptText,
   getReceiptVerificationCode,
@@ -122,6 +128,12 @@ export const SupportTab: React.FC<SupportTabProps> = ({
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
+  const [sampleAlertToast, setSampleAlertToast] = useState<{
+    headline: string;
+    messageText: string;
+    channel: NotificationChannel;
+  } | null>(null);
+
   const handleToggleHaptic = () => {
     const nextValue = !preferences.hapticFeedback;
     triggerHaptic(nextValue);
@@ -137,6 +149,42 @@ export const SupportTab: React.FC<SupportTabProps> = ({
       ...prev,
       seniorLargeText: !prev.seniorLargeText,
     }));
+  };
+
+  const handleToggleDeadlineAlerts = () => {
+    const nextVal = !preferences.deadlineAlerts;
+    triggerHaptic(preferences.hapticFeedback);
+    onUpdatePreferences((prev) => ({
+      ...prev,
+      deadlineAlerts: nextVal,
+    }));
+  };
+
+  const handleSelectAlertChannel = (channel: NotificationChannel) => {
+    triggerHaptic(preferences.hapticFeedback);
+    onUpdatePreferences((prev) => ({
+      ...prev,
+      alertChannel: channel,
+    }));
+  };
+
+  const handleTriggerSampleAlert = () => {
+    triggerHaptic(preferences.hapticFeedback);
+    const alertData = buildSampleDeadlineAlert(preferences.alertChannel, lang);
+    setSampleAlertToast({
+      headline: alertData.headline,
+      messageText: alertData.messageText,
+      channel: preferences.alertChannel,
+    });
+    const anchor = document.createElement('a');
+    anchor.href = alertData.directUrl;
+    anchor.target = '_blank';
+    anchor.rel = 'noopener noreferrer';
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(() => setSampleAlertToast(null), 6000);
   };
 
   const handleResetChecklists = async () => {
@@ -333,7 +381,136 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                 />
               </button>
             </div>
+
+            {/* Daily Yojana Deadline Alerts Toggle */}
+            <div className="rounded-xl bg-black/30 border border-white/10 p-2.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-300/35 flex items-center justify-center shrink-0">
+                    <BellRing className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[12px] font-semibold text-white leading-tight">
+                      {lang === 'hi'
+                        ? 'दैनिक योजना डेडलाइन अलर्ट (सिम्युलेटेड)'
+                        : 'Daily Scheme Deadline Alerts (Simulated)'}
+                    </p>
+                    <p className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                      {lang === 'hi'
+                        ? 'अंतिम तिथि से पूर्व WhatsApp या SMS पर अलर्ट'
+                        : 'Simulated WhatsApp or SMS alert before scheme deadlines'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={preferences.deadlineAlerts}
+                  aria-label={
+                    lang === 'hi'
+                      ? 'दैनिक योजना डेडलाइन अलर्ट'
+                      : 'Daily Scheme Deadline Alerts'
+                  }
+                  data-testid="toggle-deadline-alerts"
+                  onClick={handleToggleDeadlineAlerts}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors ${
+                    preferences.deadlineAlerts
+                      ? 'bg-amber-400 border-amber-200/70'
+                      : 'bg-white/15 border-white/20'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-[1px] ${
+                      preferences.deadlineAlerts ? 'translate-x-[21px]' : 'translate-x-[1px]'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Collapsible Channel & Test Action when enabled */}
+              <AnimatePresence>
+                {preferences.deadlineAlerts && (
+                  <motion.div
+                    initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="pt-1.5 border-t border-white/10 space-y-2 overflow-hidden"
+                  >
+                    <div className="flex items-center justify-between gap-1.5 flex-wrap">
+                      <span className="text-[10.5px] font-medium text-slate-300">
+                        {lang === 'hi' ? 'अलर्ट माध्यम चुनें:' : 'Alert Channel:'}
+                      </span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleSelectAlertChannel('whatsapp')}
+                          data-testid="channel-whatsapp"
+                          className={`h-[28px] px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
+                            preferences.alertChannel === 'whatsapp'
+                              ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-200 shadow-sm'
+                              : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                          }`}
+                        >
+                          <MessageCircle className="w-3 h-3 text-emerald-300" />
+                          <span>WhatsApp</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectAlertChannel('sms')}
+                          data-testid="channel-sms"
+                          className={`h-[28px] px-2 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors ${
+                            preferences.alertChannel === 'sms'
+                              ? 'bg-sky-500/25 border-sky-400/50 text-sky-200 shadow-sm'
+                              : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                          }`}
+                        >
+                          <Smartphone className="w-3 h-3 text-sky-300" />
+                          <span>SMS</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                      <span className="text-[10px] text-emerald-300 font-medium">
+                        ✓ {lang === 'hi' ? 'दैनिक सूचना अनुकरण सक्रिय' : 'Simulated daily alerts active'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleTriggerSampleAlert}
+                        data-testid="send-test-alert-btn"
+                        className="h-[28px] px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[10.5px] inline-flex items-center gap-1 transition-colors shrink-0"
+                      >
+                        <Send className="w-3 h-3" />
+                        <span>{lang === 'hi' ? 'टेस्ट अलर्ट भेजें' : 'Send Test Alert'}</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
+
+          {/* Sample Alert Preview Toast */}
+          {sampleAlertToast && (
+            <div
+              data-testid="sample-alert-preview"
+              className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-2.5 text-[11px] text-emerald-100 space-y-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-white text-[11.5px] flex items-center gap-1">
+                  <Bell className="w-3.5 h-3.5 text-amber-300" />
+                  {sampleAlertToast.headline}
+                </span>
+                <span className="text-[9.5px] uppercase font-bold px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">
+                  {sampleAlertToast.channel.toUpperCase()}
+                </span>
+              </div>
+              <p className="whitespace-pre-line text-slate-200 leading-snug text-[11px]">
+                {sampleAlertToast.messageText}
+              </p>
+            </div>
+          )}
 
           {/* 1-Tap Reset Saved Checklists */}
           <button

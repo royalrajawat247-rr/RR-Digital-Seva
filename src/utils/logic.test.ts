@@ -5,6 +5,7 @@ import {
   addTrackerEntry,
   appendFormOrderLedger,
   buildPrintableReceiptHtml,
+  buildSampleDeadlineAlert,
   cycleOrderReceiptStatus,
   cycleTrackerStatus,
   DEFAULT_PREFERENCES,
@@ -312,6 +313,19 @@ test('evaluateSchemeEligibility matches citizens accurately based on age, income
   assert.notEqual(otherStateResult.topMatches[0].schemeId, 'cm-kamal-yojana');
   assert.ok(otherStateResult.aiAdvice.en.includes('Central Government schemes'));
 });
+
+test('buildSampleDeadlineAlert formats simulated WhatsApp and SMS deadline notices', () => {
+  const waAlert = buildSampleDeadlineAlert('whatsapp', 'en');
+  assert.ok(waAlert.directUrl.startsWith('https://wa.me/?text='));
+  assert.ok(waAlert.messageText.includes('CM Kamal Yojana'));
+  assert.ok(waAlert.messageText.includes('days remaining'));
+
+  const smsAlert = buildSampleDeadlineAlert('sms', 'hi');
+  assert.ok(smsAlert.directUrl.startsWith('sms:?body='));
+  assert.ok(smsAlert.messageText.includes('मुख्यमंत्री कमल योजना'));
+  assert.ok(smsAlert.messageText.includes('दैनिक योजना डेडलाइन अलर्ट'));
+});
+
 
 
 

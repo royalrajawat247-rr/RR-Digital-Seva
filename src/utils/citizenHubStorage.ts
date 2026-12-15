@@ -3,6 +3,7 @@ import {
   AppPreferences,
   FormOrderLedgerEntry,
   Language,
+  NotificationChannel,
   TrackerStatus,
   WhatsAppReceiptStatus,
 } from '../types';
@@ -20,6 +21,8 @@ export const FORM_ORDERS_KEY = 'rr_form_orders_ledger_v1';
 export const DEFAULT_PREFERENCES: AppPreferences = {
   hapticFeedback: true,
   seniorLargeText: false,
+  deadlineAlerts: false,
+  alertChannel: 'whatsapp',
 };
 
 export function loadPreferences(): AppPreferences {
@@ -37,10 +40,55 @@ export function loadPreferences(): AppPreferences {
         typeof parsed.seniorLargeText === 'boolean'
           ? parsed.seniorLargeText
           : DEFAULT_PREFERENCES.seniorLargeText,
+      deadlineAlerts:
+        typeof parsed.deadlineAlerts === 'boolean'
+          ? parsed.deadlineAlerts
+          : DEFAULT_PREFERENCES.deadlineAlerts,
+      alertChannel:
+        parsed.alertChannel === 'sms' || parsed.alertChannel === 'whatsapp'
+          ? parsed.alertChannel
+          : DEFAULT_PREFERENCES.alertChannel,
     };
   } catch {
     return DEFAULT_PREFERENCES;
   }
+}
+
+export function buildSampleDeadlineAlert(
+  channel: NotificationChannel,
+  lang: Language
+): {
+  headline: string;
+  schemeName: string;
+  daysRemaining: number;
+  messageText: string;
+  directUrl: string;
+} {
+  const isHi = lang === 'hi';
+  const headline = isHi
+    ? '🔔 [दैनिक अलर्ट] आगामी सरकारी योजना डेडलाइन'
+    : '🔔 [Daily Alert] Upcoming Sarkari Yojana Deadline';
+  const schemeName = isHi
+    ? 'मुख्यमंत्री कमल योजना (UP) व UPSSSC OTR'
+    : 'CM Kamal Yojana (UP) & UPSSSC OTR';
+  const daysRemaining = 3;
+
+  const messageText = isHi
+    ? `🔔 [RR Digital Seva] दैनिक योजना डेडलाइन अलर्ट:\n⚠️ ${schemeName} की अंतिम तिथि में केवल ${daysRemaining} दिन शेष हैं!\n• 4 अनिवार्य दस्तावेज़ (आधार, वोटर कार्ड, बैंक पासबुक, फैमिली आईडी) तैयार रखें।\n• आधिकारिक up.gov.in पर सत्यापन करें।\n• डिजिटल सहायता: RR Digital Seva • by RR Tech Labs`
+    : `🔔 [RR Digital Seva] Daily Yojana Deadline Alert:\n⚠️ Only ${daysRemaining} days remaining for ${schemeName} application window!\n• Keep your 4 mandatory documents ready (Aadhaar, Voter ID, Bank Passbook, Family ID).\n• Verify details on the official up.gov.in portal.\n• Citizen Desk: RR Digital Seva • by RR Tech Labs`;
+
+  const directUrl =
+    channel === 'whatsapp'
+      ? `https://wa.me/?text=${encodeURIComponent(messageText)}`
+      : `sms:?body=${encodeURIComponent(messageText)}`;
+
+  return {
+    headline,
+    schemeName,
+    daysRemaining,
+    messageText,
+    directUrl,
+  };
 }
 
 export function savePreferences(prefs: AppPreferences): void {
