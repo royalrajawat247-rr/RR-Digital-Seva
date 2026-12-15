@@ -32,6 +32,7 @@ import {
   loadLocalStorageSnapshot,
   persistOfflineCache,
 } from '../utils/offlineCache';
+import { EligibilityQuizWidget } from './EligibilityQuizWidget';
 
 interface YojanaHubProps {
   lang: Language;
@@ -561,6 +562,16 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
     );
   };
 
+  const handleViewSchemeInDirectory = (schemeId: string) => {
+    setCategory('all');
+    const matched = SCHEMES.find((s) => s.id === schemeId);
+    if (matched) {
+      const keyword = matched.title[lang].split(' ')[0];
+      setQuery(keyword);
+    }
+    window.scrollTo({ top: 380, behavior: 'smooth' });
+  };
+
   return (
     <div className="space-y-2.5">
       {/* Compact Honest Disclaimer Banner */}
@@ -580,6 +591,13 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
           )}
         </div>
       </div>
+
+      {/* AI-Powered Scheme Eligibility Quiz Widget */}
+      <EligibilityQuizWidget
+        lang={lang}
+        onSelectSchemeForHelp={onRequestFormHelp}
+        onViewSchemeInDirectory={handleViewSchemeInDirectory}
+      />
 
       {/* Compact Search + Voice Search Bar */}
       <div className="space-y-1.5">

@@ -98,3 +98,43 @@ export interface AppPreferences {
   hapticFeedback: boolean;
   seniorLargeText: boolean;
 }
+
+export type AgeRange = '18-25' | '26-40' | '41-59' | '60+';
+export type IncomeRange = 'under_1l' | '1l_2.5l' | '2.5l_5l' | 'above_5l';
+export type OccupationType =
+  | 'farmer'
+  | 'student'
+  | 'worker'
+  | 'business'
+  | 'salaried'
+  | 'unemployed'
+  | 'senior_homemaker';
+export type StateResidency = 'up' | 'other';
+
+export interface QuizInput {
+  ageRange: AgeRange;
+  incomeRange: IncomeRange;
+  occupation: OccupationType;
+  stateResidency: StateResidency;
+  specialNeed?: string;
+}
+
+export interface SchemeMatchResult {
+  schemeId: string;
+  schemeTitle: BilingualText;
+  categoryLabel: BilingualText;
+  matchScore: number;
+  highlightReason: BilingualText;
+  keyBenefits: BilingualText;
+  eligibilityStatus: 'eligible' | 'conditionally_eligible' | 'recommended';
+}
+
+export interface QuizEvaluationResult {
+  timestamp: number;
+  profileSummary: BilingualText;
+  topMatches: SchemeMatchResult[];
+  aiAdvice: BilingualText;
+  estimatedAnnualBenefit: BilingualText;
+  source: 'ai_engine' | 'offline_engine';
+}
+

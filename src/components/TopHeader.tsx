@@ -55,6 +55,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <button
             type="button"
             onClick={onToggleLang}
+            data-testid="lang-toggle-btn"
             aria-label={lang === 'en' ? 'Switch language to Hindi' : 'भाषा बदलकर English करें'}
             className="h-[34px] px-2.5 rounded-lg bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-[11px] font-semibold text-white flex items-center gap-1 transition-all whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-amber-400"
           >

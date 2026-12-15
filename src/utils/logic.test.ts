@@ -14,6 +14,7 @@ import {
   removeFormOrderEntry,
   removeTrackerEntry,
 } from './citizenHubStorage';
+import { evaluateSchemeEligibility } from './eligibilityEngine';
 import {
   buildAssistanceMailto,
   buildAssistanceWhatsAppOrderUrl,
@@ -264,5 +265,53 @@ test('receipt generator formats bilingual text slip and HTML-escaped printable d
   assert.ok(!html.includes('CM Kamal <Yojana>'));
   assert.ok(html.includes('UP-2026-8812'));
 });
+
+test('evaluateSchemeEligibility matches citizens accurately based on age, income, and occupation', () => {
+  // Test 1: UP Farmer with income under 1L
+  const farmerResult = evaluateSchemeEligibility({
+    ageRange: '41-59',
+    incomeRange: 'under_1l',
+    occupation: 'farmer',
+    stateResidency: 'up',
+  });
+  assert.equal(farmerResult.topMatches[0].schemeId, 'ayushman-pm-kisan');
+  assert.ok(farmerResult.topMatches[0].matchScore >= 95);
+  assert.ok(farmerResult.aiAdvice.en.includes('Uttar Pradesh'));
+  assert.ok(farmerResult.estimatedAnnualBenefit.en.includes('5,06,000'));
+
+  // Test 2: UP Student (Youth 18-25)
+  const studentResult = evaluateSchemeEligibility({
+    ageRange: '18-25',
+    incomeRange: '1l_2.5l',
+    occupation: 'student',
+    stateResidency: 'up',
+  });
+  const topIds = studentResult.topMatches.map((m) => m.schemeId);
+  assert.ok(topIds.includes('sarkari-jobs-admit'));
+  assert.ok(topIds.includes('cm-kamal-yojana'));
+
+  // Test 3: Small business owner looking for credit
+  const businessResult = evaluateSchemeEligibility({
+    ageRange: '26-40',
+    incomeRange: '2.5l_5l',
+    occupation: 'business',
+    stateResidency: 'up',
+    specialNeed: 'loan',
+  });
+  assert.equal(businessResult.topMatches[0].schemeId, 'pm-surya-ghar-mudra');
+  assert.ok(businessResult.topMatches[0].highlightReason.en.includes('Mudra'));
+
+  // Test 4: Other state resident (Non-UP)
+  const otherStateResult = evaluateSchemeEligibility({
+    ageRange: '26-40',
+    incomeRange: 'under_1l',
+    occupation: 'worker',
+    stateResidency: 'other',
+  });
+  // Central schemes should rank higher than UP-specific schemes
+  assert.notEqual(otherStateResult.topMatches[0].schemeId, 'cm-kamal-yojana');
+  assert.ok(otherStateResult.aiAdvice.en.includes('Central Government schemes'));
+});
+
 
 
