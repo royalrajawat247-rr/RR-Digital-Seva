@@ -1,0 +1,6 @@
+{
+  "name": "RR Digital Seva • Sarkari Yojana & Citizen Hub",
+  "description": "Independent Citizen Information & Digital Assistance Portal by RR Tech Labs featuring UP & Central Sarkari Yojana guides, ID & RTO hubs, online form assistance, and free utility tools.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

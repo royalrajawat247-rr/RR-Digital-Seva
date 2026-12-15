@@ -1,0 +1,239 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SCHEMES } from '../data/schemes';
+import {
+  addTrackerEntry,
+  appendFormOrderLedger,
+  cycleOrderReceiptStatus,
+  cycleTrackerStatus,
+  DEFAULT_PREFERENCES,
+  loadPreferences,
+  removeFormOrderEntry,
+  removeTrackerEntry,
+} from './citizenHubStorage';
+import {
+  buildAssistanceMailto,
+  buildAssistanceWhatsAppOrderUrl,
+  buildWhatsAppShareUrl,
+  cycleTheme,
+  evaluateKamalEligibility,
+  filterSchemes,
+  formatDocsForWhatsApp,
+  validateFormAssist,
+} from './logic';
+import {
+  DEFAULT_ELIGIBILITY,
+  loadLocalStorageSnapshot,
+  normalizeCachedSchemes,
+  persistOfflineCache,
+} from './offlineCache';
+import { buildAppSharePayload, buildAssistanceSharePayload } from './webShare';
+
+test('cycleTheme rotates smoothly through cosmic -> leaves -> amoled -> cosmic', () => {
+  assert.equal(cycleTheme('cosmic'), 'leaves');
+  assert.equal(cycleTheme('leaves'), 'amoled');
+  assert.equal(cycleTheme('amoled'), 'cosmic');
+});
+
+test('filterSchemes filters by category and bilingual search query', () => {
+  const upResults = filterSchemes(SCHEMES, 'up', '');
+  assert.equal(upResults.length, 2);
+  assert.ok(upResults.some((s) => s.id === 'cm-kamal-yojana'));
+
+  const kamalEn = filterSchemes(SCHEMES, 'all', 'Kamal');
+  assert.equal(kamalEn.length, 1);
+  assert.equal(kamalEn[0].id, 'cm-kamal-yojana');
+
+  const hindiQuery = filterSchemes(SCHEMES, 'all', 'आधार');
+  assert.equal(hindiQuery.length, 1);
+  assert.equal(hindiQuery[0].id, 'aadhaar-pan-voter-hub');
+});
+
+test('evaluateKamalEligibility validates all three eligibility conditions', () => {
+  const pass = evaluateKamalEligibility({
+    isUPResident: true,
+    age18Plus: true,
+    annualIncomeWithinLimit: true,
+  });
+  assert.equal(pass.eligible, true);
+
+  const fail = evaluateKamalEligibility({
+    isUPResident: false,
+    age18Plus: true,
+    annualIncomeWithinLimit: true,
+  });
+  assert.equal(fail.eligible, false);
+  assert.match(fail.detail.en, /Uttar Pradesh residency/);
+});
+
+test('validateFormAssist catches invalid inputs in both English and Hindi and accepts valid submissions', () => {
+  const enErrors = validateFormAssist(
+    { serviceId: '', fullName: 'A', whatsapp: '12345', email: 'bad-email', notes: '' },
+    'en'
+  );
+  assert.ok(enErrors.serviceId);
+  assert.ok(enErrors.fullName);
+  assert.ok(enErrors.whatsapp);
+  assert.ok(enErrors.email);
+
+  const hiErrors = validateFormAssist(
+    { serviceId: 'cm-kamal', fullName: 'Aarav', whatsapp: '1234567890', email: 'a@b.com', notes: '' },
+    'hi'
+  );
+  assert.ok(hiErrors.whatsapp?.includes('10 अंकों'));
+
+  const ok = validateFormAssist(
+    {
+      serviceId: 'cm-kamal',
+      fullName: 'Aarav Sharma',
+      whatsapp: '98765 43210',
+      email: 'aarav@example.com',
+      notes: 'Need help',
+    },
+    'en'
+  );
+  assert.deepEqual(ok, {});
+});
+
+test('buildAssistanceMailto, buildAssistanceWhatsAppOrderUrl, and buildWhatsAppShareUrl format proper URIs', () => {
+  const mailto = buildAssistanceMailto(
+    {
+      serviceId: 'cm-kamal',
+      fullName: 'Aarav Sharma',
+      whatsapp: '9876543210',
+      email: 'aarav@example.com',
+      notes: 'Check docs',
+    },
+    'CM Kamal Yojana (UP) Guidance',
+    '₹49'
+  );
+  assert.ok(mailto.startsWith('mailto:royalrajawat247@gmail.com?subject='));
+  assert.ok(mailto.includes('Aarav%20Sharma'));
+  assert.ok(mailto.includes('9876543210'));
+  assert.ok(mailto.includes(encodeURIComponent('₹49')));
+
+  const orderWa = buildAssistanceWhatsAppOrderUrl(
+    {
+      serviceId: 'cm-kamal',
+      fullName: 'Aarav Sharma',
+      whatsapp: '9876543210',
+      email: 'aarav@example.com',
+      notes: 'Check docs',
+    },
+    'CM Kamal Yojana (UP) Guidance',
+    'en',
+    '₹49'
+  );
+  assert.ok(orderWa.startsWith('https://wa.me/?text='));
+  assert.ok(orderWa.includes('Aarav%20Sharma'));
+  assert.ok(orderWa.includes('9876543210'));
+  assert.ok(orderWa.includes(encodeURIComponent('₹49')));
+
+  const waUrl = buildWhatsAppShareUrl('hi');
+  assert.ok(waUrl.startsWith('https://wa.me/?text='));
+});
+
+test('offline cache loads defaults safely and persists state cleanly', async () => {
+  const snap = loadLocalStorageSnapshot();
+  assert.equal(snap.schemes.length, SCHEMES.length);
+  assert.deepEqual(snap.eligibility, DEFAULT_ELIGIBILITY);
+
+  const cachedAt = await persistOfflineCache({
+    schemes: SCHEMES,
+    checkedDocs: { aadhaar: true, voter: true },
+    eligibility: DEFAULT_ELIGIBILITY,
+  });
+  assert.ok(typeof cachedAt === 'number' && cachedAt > 0);
+});
+
+test('normalizeCachedSchemes backfills missing requiredDocs and canonical links for legacy cache items', () => {
+  const legacySchemes = SCHEMES.map((s) => {
+    const { requiredDocs: _omitted, ...rest } = s;
+    return {
+      ...rest,
+      links: [{ label: { en: 'Old Link', hi: 'पुराना लिंक' }, url: 'https://legacy.example.com' }],
+    };
+  });
+
+  const normalized = normalizeCachedSchemes(legacySchemes);
+  assert.equal(normalized.length, SCHEMES.length);
+  for (let i = 0; i < normalized.length; i++) {
+    assert.ok(Array.isArray(normalized[i].requiredDocs.en));
+    assert.ok(normalized[i].requiredDocs.en.length > 0);
+    assert.ok(Array.isArray(normalized[i].requiredDocs.hi));
+    assert.ok(normalized[i].requiredDocs.hi.length > 0);
+    assert.deepEqual(normalized[i].links, SCHEMES[i].links);
+  }
+});
+
+test('Web Share payload builders produce complete bilingual payloads', () => {
+  const appPayload = buildAppSharePayload('en', 'https://example.com');
+  assert.equal(appPayload.url, 'https://example.com');
+  assert.ok(appPayload.text.includes('RR Tech Labs'));
+
+  const reqPayload = buildAssistanceSharePayload(
+    {
+      serviceId: 'cm-kamal',
+      fullName: 'Priya Verma',
+      whatsapp: '9876543210',
+      email: 'priya@example.com',
+      notes: 'Lucknow',
+    },
+    'CM Kamal Yojana (UP) Guidance',
+    'hi'
+  );
+  assert.ok(reqPayload.text.includes('Priya Verma'));
+  assert.ok(reqPayload.text.includes('+91 9876543210'));
+});
+
+test('formatDocsForWhatsApp formats numbered checklist with portal link', () => {
+  const formatted = formatDocsForWhatsApp(
+    'CM Kamal Yojana (UP)',
+    ['Aadhaar Card', 'Voter ID'],
+    'https://up.gov.in',
+    'en'
+  );
+  assert.ok(formatted.includes('1. Aadhaar Card'));
+  assert.ok(formatted.includes('2. Voter ID'));
+  assert.ok(formatted.includes('https://up.gov.in'));
+});
+
+test('citizenHubStorage manages preferences defaults, application tracker, and form orders ledger', () => {
+  assert.deepEqual(loadPreferences(), DEFAULT_PREFERENCES);
+
+  let tracker = addTrackerEntry([], 'CM Kamal Yojana', 'UP-2026-8812');
+  assert.equal(tracker.length, 1);
+  assert.equal(tracker[0].status, 'submitted');
+  assert.equal(tracker[0].referenceNo, 'UP-2026-8812');
+
+  const trackerId = tracker[0].id;
+  tracker = cycleTrackerStatus(tracker, trackerId);
+  assert.equal(tracker[0].status, 'in_review');
+  tracker = cycleTrackerStatus(tracker, trackerId);
+  assert.equal(tracker[0].status, 'approved');
+  tracker = removeTrackerEntry(tracker, trackerId);
+  assert.equal(tracker.length, 0);
+
+  let ledger = appendFormOrderLedger([], {
+    serviceId: 'cm-kamal',
+    serviceLabel: 'CM Kamal Yojana (UP) Guidance',
+    serviceFee: '₹49',
+    fullName: 'Rohan Kumar',
+    whatsapp: '9876543210',
+    email: 'rohan@example.com',
+    notes: 'Priority',
+    channel: 'email',
+    receiptStatus: 'pending',
+  });
+  assert.equal(ledger.length, 1);
+  assert.equal(ledger[0].receiptStatus, 'pending');
+
+  const orderId = ledger[0].id;
+  ledger = cycleOrderReceiptStatus(ledger, orderId);
+  assert.equal(ledger[0].receiptStatus, 'whatsapp_sent');
+  ledger = cycleOrderReceiptStatus(ledger, orderId);
+  assert.equal(ledger[0].receiptStatus, 'receipt_received');
+  ledger = removeFormOrderEntry(ledger, orderId);
+  assert.equal(ledger.length, 0);
+});
+
