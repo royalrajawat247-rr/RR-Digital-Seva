@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   BookmarkCheck,
   Check,
@@ -77,6 +78,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
   preferences,
   onUpdatePreferences,
 }) => {
+  const shouldReduceMotion = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [resetDone, setResetDone] = useState(false);
@@ -388,66 +390,85 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                 : 'No receipt numbers saved yet. Add your CM Kamal or ID receipt number above.'}
             </div>
           ) : (
-            <ul className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5" data-testid="tracker-items-list">
-              {trackerItems.map((item) => {
-                const statusInfo = TRACKER_STATUS_STYLES[item.status] || TRACKER_STATUS_STYLES.submitted;
-                const isCopied = copiedTrackerId === item.id;
-                return (
-                  <li
-                    key={item.id}
-                    data-testid="tracker-item"
-                    className="rounded-xl bg-black/35 border border-white/12 p-2.5 space-y-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[11px] text-amber-200/95 font-medium leading-snug break-words">
-                          {item.label}
-                        </p>
-                        <p className="text-[12px] font-mono font-semibold text-white leading-snug break-all mt-0.5">
-                          {item.referenceNo}
-                        </p>
+            <ul className="space-y-1.5 max-h-48 overflow-y-auto px-1 py-1" data-testid="tracker-items-list">
+              <AnimatePresence initial={false}>
+                {trackerItems.map((item, idx) => {
+                  const statusInfo = TRACKER_STATUS_STYLES[item.status] || TRACKER_STATUS_STYLES.submitted;
+                  const isCopied = copiedTrackerId === item.id;
+                  return (
+                    <motion.li
+                      key={item.id}
+                      layout={!shouldReduceMotion}
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.94, y: -8 }}
+                      whileHover={
+                        shouldReduceMotion
+                          ? undefined
+                          : { scale: 1.018, borderColor: 'rgba(251, 191, 36, 0.35)' }
+                      }
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 28,
+                        mass: 0.85,
+                        delay: shouldReduceMotion ? 0 : Math.min(idx * 0.04, 0.16),
+                      }}
+                      data-testid="tracker-item"
+                      className="rounded-xl bg-black/35 border border-white/12 p-2.5 space-y-2 transition-colors will-change-transform"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] text-amber-200/95 font-medium leading-snug break-words">
+                            {item.label}
+                          </p>
+                          <p className="text-[12px] font-mono font-semibold text-white leading-snug break-all mt-0.5">
+                            {item.referenceNo}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTracker(item.id)}
+                          aria-label={lang === 'hi' ? 'हटाएं' : 'Delete tracker entry'}
+                          className="h-[30px] w-[30px] rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 inline-flex items-center justify-center shrink-0 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteTracker(item.id)}
-                        aria-label={lang === 'hi' ? 'हटाएं' : 'Delete tracker entry'}
-                        className="h-[30px] w-[30px] rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-200 inline-flex items-center justify-center shrink-0 transition-colors"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => handleCycleTrackerStatus(item.id)}
-                        title={lang === 'hi' ? 'स्थिति बदलें' : 'Tap to cycle status'}
-                        className={`h-[30px] px-2.5 rounded-lg border text-[11px] font-semibold transition-colors ${statusInfo.badgeClass}`}
-                      >
-                        {statusInfo[lang]}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyTrackerRef(item)}
-                        data-testid={`copy-tracker-${item.id}`}
-                        className="h-[30px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white inline-flex items-center gap-1 transition-colors"
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
-                            <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3 h-3" aria-hidden="true" />
-                            <span>{lang === 'hi' ? 'कॉपी करें' : 'Copy'}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => handleCycleTrackerStatus(item.id)}
+                          title={lang === 'hi' ? 'स्थिति बदलें' : 'Tap to cycle status'}
+                          className={`h-[30px] px-2.5 rounded-lg border text-[11px] font-semibold transition-colors ${statusInfo.badgeClass}`}
+                        >
+                          {statusInfo[lang]}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyTrackerRef(item)}
+                          data-testid={`copy-tracker-${item.id}`}
+                          className="h-[30px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white inline-flex items-center gap-1 transition-colors"
+                        >
+                          {isCopied ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
+                              <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" aria-hidden="true" />
+                              <span>{lang === 'hi' ? 'कॉपी करें' : 'Copy'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
             </ul>
           )}
         </section>
