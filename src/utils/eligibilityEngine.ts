@@ -11,6 +11,16 @@ import {
 } from '../types';
 
 export const QUIZ_STORAGE_KEY = 'rr_quiz_result_v1';
+export const QUIZ_INPUT_STORAGE_KEY = 'rr_quiz_input_v1';
+export const QUIZ_FILTER_ACTIVE_KEY = 'rr_quiz_filter_active_v1';
+
+export const DEFAULT_QUIZ_INPUT: QuizInput = {
+  ageRange: '18-25',
+  incomeRange: 'under_1l',
+  occupation: 'student',
+  stateResidency: 'up',
+  specialNeed: '',
+};
 
 export const AGE_OPTIONS: Array<{ id: AgeRange; label: BilingualText }> = [
   { id: '18-25', label: { en: '18 - 25 Years (Youth / Student)', hi: '18 - 25 वर्ष (युवा / छात्र)' } },
@@ -301,6 +311,102 @@ export function loadSavedQuizResult(): QuizEvaluationResult | null {
       return parsed as QuizEvaluationResult;
     }
     return null;
+  } catch {
+    return null;
+  }
+}
+
+const VALID_AGES: AgeRange[] = ['18-25', '26-40', '41-59', '60+'];
+const VALID_INCOMES: IncomeRange[] = ['under_1l', '1l_2.5l', '2.5l_5l', 'above_5l'];
+const VALID_OCCUPATIONS: OccupationType[] = [
+  'farmer',
+  'student',
+  'worker',
+  'business',
+  'salaried',
+  'unemployed',
+  'senior_homemaker',
+];
+const VALID_STATES: StateResidency[] = ['up', 'other'];
+
+export function saveQuizInput(input: QuizInput): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(QUIZ_INPUT_STORAGE_KEY, JSON.stringify(input));
+  } catch {
+    // Ignore quota issues
+  }
+}
+
+export function loadSavedQuizInput(): QuizInput {
+  if (typeof localStorage === 'undefined') return DEFAULT_QUIZ_INPUT;
+  try {
+    const raw = localStorage.getItem(QUIZ_INPUT_STORAGE_KEY);
+    if (!raw) return DEFAULT_QUIZ_INPUT;
+    const parsed = JSON.parse(raw) as Partial<QuizInput>;
+    return {
+      ageRange:
+        parsed.ageRange && VALID_AGES.includes(parsed.ageRange)
+          ? parsed.ageRange
+          : DEFAULT_QUIZ_INPUT.ageRange,
+      incomeRange:
+        parsed.incomeRange && VALID_INCOMES.includes(parsed.incomeRange)
+          ? parsed.incomeRange
+          : DEFAULT_QUIZ_INPUT.incomeRange,
+      occupation:
+        parsed.occupation && VALID_OCCUPATIONS.includes(parsed.occupation)
+          ? parsed.occupation
+          : DEFAULT_QUIZ_INPUT.occupation,
+      stateResidency:
+        parsed.stateResidency && VALID_STATES.includes(parsed.stateResidency)
+          ? parsed.stateResidency
+          : DEFAULT_QUIZ_INPUT.stateResidency,
+      specialNeed: typeof parsed.specialNeed === 'string' ? parsed.specialNeed : '',
+    };
+  } catch {
+    return DEFAULT_QUIZ_INPUT;
+  }
+}
+
+export function saveQuizFilterActive(filter: QuizInput | null): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (!filter) {
+      localStorage.removeItem(QUIZ_FILTER_ACTIVE_KEY);
+    } else {
+      localStorage.setItem(QUIZ_FILTER_ACTIVE_KEY, JSON.stringify(filter));
+    }
+  } catch {
+    // Ignore quota issues
+  }
+}
+
+export function loadQuizFilterActive(): QuizInput | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(QUIZ_FILTER_ACTIVE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<QuizInput>;
+    if (!parsed || typeof parsed !== 'object') return null;
+    return {
+      ageRange:
+        parsed.ageRange && VALID_AGES.includes(parsed.ageRange)
+          ? parsed.ageRange
+          : DEFAULT_QUIZ_INPUT.ageRange,
+      incomeRange:
+        parsed.incomeRange && VALID_INCOMES.includes(parsed.incomeRange)
+          ? parsed.incomeRange
+          : DEFAULT_QUIZ_INPUT.incomeRange,
+      occupation:
+        parsed.occupation && VALID_OCCUPATIONS.includes(parsed.occupation)
+          ? parsed.occupation
+          : DEFAULT_QUIZ_INPUT.occupation,
+      stateResidency:
+        parsed.stateResidency && VALID_STATES.includes(parsed.stateResidency)
+          ? parsed.stateResidency
+          : DEFAULT_QUIZ_INPUT.stateResidency,
+      specialNeed: typeof parsed.specialNeed === 'string' ? parsed.specialNeed : '',
+    };
   } catch {
     return null;
   }

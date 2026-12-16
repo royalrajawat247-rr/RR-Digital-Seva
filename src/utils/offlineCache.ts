@@ -225,14 +225,20 @@ export async function persistOfflineCache(payload: {
 
 export async function hydrateOfflineCache(): Promise<CachedYojanaPayload> {
   const local = loadLocalStorageSnapshot();
+  const hasLocalChecklistKey =
+    typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_CHECKLIST_KEY) !== null;
+  const hasLocalEligibilityKey =
+    typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_ELIGIBILITY_KEY) !== null;
+
   try {
     const idbData = await idbGet<CachedYojanaPayload>('yojana_state');
     if (idbData && Array.isArray(idbData.schemes) && idbData.schemes.length > 0) {
       return {
         schemes: normalizeCachedSchemes(idbData.schemes),
-        checkedDocs:
-          Object.keys(local.checkedDocs).length > 0 ? local.checkedDocs : idbData.checkedDocs || {},
-        eligibility: idbData.eligibility || local.eligibility,
+        checkedDocs: hasLocalChecklistKey ? local.checkedDocs : idbData.checkedDocs || {},
+        eligibility: hasLocalEligibilityKey
+          ? local.eligibility
+          : idbData.eligibility || local.eligibility,
         cachedAt: idbData.cachedAt || local.cachedAt,
         schemaVersion: CACHE_SCHEMA_VERSION,
       };

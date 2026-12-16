@@ -21,7 +21,8 @@ import {
   UI_COPY,
 } from '../data/schemes';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { KamalEligibilityInput, Language, SchemeCategory, SchemeItem } from '../types';
+import { KamalEligibilityInput, Language, QuizInput, SchemeCategory, SchemeItem } from '../types';
+import { loadQuizFilterActive, saveQuizFilterActive } from '../utils/eligibilityEngine';
 import {
   evaluateKamalEligibility,
   filterSchemes,
@@ -66,6 +67,9 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
   const [cachedSchemes, setCachedSchemes] = useState<SchemeItem[]>(initialSnap.schemes);
   const [category, setCategory] = useState<SchemeCategory>('all');
   const [query, setQuery] = useState('');
+  const [activeQuizFilter, setActiveQuizFilter] = useState<QuizInput | null>(() =>
+    loadQuizFilterActive()
+  );
   const [isListening, setIsListening] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState<string | null>(null);
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
@@ -112,9 +116,23 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
   }, [cachedSchemes, checkedDocs, eligibilityInput]);
 
   const filteredSchemes = useMemo(
-    () => filterSchemes(cachedSchemes, category, query),
-    [cachedSchemes, category, query]
+    () => filterSchemes(cachedSchemes, category, query, activeQuizFilter),
+    [cachedSchemes, category, query, activeQuizFilter]
   );
+
+  const hasActiveFilters = category !== 'all' || query.trim() !== '' || activeQuizFilter !== null;
+
+  const handleApplyQuizFilter = (nextFilter: QuizInput | null) => {
+    setActiveQuizFilter(nextFilter);
+    saveQuizFilterActive(nextFilter);
+  };
+
+  const handleResetAllFilters = () => {
+    setCategory('all');
+    setQuery('');
+    setActiveQuizFilter(null);
+    saveQuizFilterActive(null);
+  };
 
   const eligibilityResult = useMemo(
     () => evaluateKamalEligibility(eligibilityInput),
@@ -216,12 +234,24 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+        whileHover={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: -3,
+                scale: 1.008,
+                boxShadow:
+                  '0 22px 44px -12px rgba(251, 191, 36, 0.2), 0 12px 24px -8px rgba(0, 0, 0, 0.55)',
+                transition: { type: 'spring', stiffness: 360, damping: 26 },
+              }
+        }
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.996 }}
         transition={{
           duration: 0.22,
           delay: shouldReduceMotion ? 0 : Math.min(index * 0.04, 0.2),
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="lg:col-span-2 rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-amber-300/25 p-3 shadow-xl"
+        className="lg:col-span-2 rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-amber-300/25 hover:border-amber-300/45 p-3 shadow-xl transition-colors will-change-transform"
       >
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div className="min-w-0">
@@ -449,12 +479,24 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+        whileHover={
+          shouldReduceMotion
+            ? undefined
+            : {
+                y: -4,
+                scale: 1.015,
+                boxShadow:
+                  '0 20px 36px -10px rgba(0, 0, 0, 0.6), 0 0 20px rgba(251, 191, 36, 0.14)',
+                transition: { type: 'spring', stiffness: 380, damping: 24 },
+              }
+        }
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.992 }}
         transition={{
           duration: 0.22,
           delay: shouldReduceMotion ? 0 : Math.min(index * 0.04, 0.24),
           ease: [0.16, 1, 0.3, 1],
         }}
-        className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/12 p-3 flex flex-col justify-between gap-2.5 shadow-lg"
+        className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/12 hover:border-amber-300/35 p-3 flex flex-col justify-between gap-2.5 shadow-lg transition-colors will-change-transform"
       >
         <div>
           <div className="flex items-start justify-between gap-2">
@@ -564,6 +606,8 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
 
   const handleViewSchemeInDirectory = (schemeId: string) => {
     setCategory('all');
+    setActiveQuizFilter(null);
+    saveQuizFilterActive(null);
     const matched = SCHEMES.find((s) => s.id === schemeId);
     if (matched) {
       const keyword = matched.title[lang].split(' ')[0];
@@ -597,6 +641,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         lang={lang}
         onSelectSchemeForHelp={onRequestFormHelp}
         onViewSchemeInDirectory={handleViewSchemeInDirectory}
+        onApplyQuizFilter={handleApplyQuizFilter}
       />
 
       {/* Compact Search + Voice Search Bar */}
@@ -678,6 +723,24 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         })}
       </div>
 
+      {hasActiveFilters && (
+        <div className="flex items-center justify-between gap-2 px-0.5 text-[11px]">
+          <span data-testid="active-filter-summary" className="text-amber-200/90 font-medium">
+            {lang === 'hi'
+              ? `${filteredSchemes.length} योजनाएं दिखाई जा रही हैं${activeQuizFilter ? ' · क्विज़ फ़िल्टर सक्रिय' : ''}`
+              : `Showing ${filteredSchemes.length} scheme${filteredSchemes.length === 1 ? '' : 's'}${activeQuizFilter ? ' · Quiz filter active' : ''}`}
+          </span>
+          <button
+            type="button"
+            onClick={handleResetAllFilters}
+            data-testid="reset-filters-btn"
+            className="text-amber-300 hover:text-amber-200 underline underline-offset-2 font-semibold transition-colors whitespace-nowrap"
+          >
+            {lang === 'hi' ? 'फ़िल्टर रीसेट करें (Reset Filters)' : 'Reset Filters'}
+          </button>
+        </div>
+      )}
+
       {/* Animated Scheme Results */}
       {filteredSchemes.length === 0 ? (
         <div className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/12 p-6 text-center">
@@ -688,17 +751,28 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
           </p>
           <button
             type="button"
-            onClick={() => {
-              setQuery('');
-              setCategory('all');
-            }}
+            onClick={handleResetAllFilters}
             className="mt-2.5 h-[38px] px-4 rounded-xl bg-amber-400 text-slate-950 text-[12px] font-semibold"
           >
             {lang === 'hi' ? 'सभी योजनाएं देखें' : 'Show All Schemes'}
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+        <motion.div
+          key={`${category}-${query}-${activeQuizFilter ? 'active' : 'none'}`}
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: {
+                staggerChildren: 0.05,
+              },
+            },
+          }}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-2.5"
+        >
           <AnimatePresence mode="popLayout">
             {filteredSchemes.map((scheme, idx) =>
               scheme.featuredKamal
@@ -706,7 +780,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
                 : renderStandardCard(scheme, idx)
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       )}
     </div>
   );

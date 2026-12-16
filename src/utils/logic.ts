@@ -4,6 +4,7 @@ import {
   KamalEligibilityInput,
   KamalEligibilityResult,
   Language,
+  QuizInput,
   SchemeCategory,
   SchemeItem,
   ThemeId,
@@ -19,14 +20,53 @@ export function cycleTheme(current: ThemeId): ThemeId {
   return THEME_ORDER[(index + 1) % THEME_ORDER.length];
 }
 
+export function doesSchemeMatchQuiz(item: SchemeItem, quiz: QuizInput): boolean {
+  // 1. State residency filter: UP-only schemes require UP domicile
+  if (quiz.stateResidency === 'other' && item.category === 'up') {
+    return false;
+  }
+
+  // 2. Family income filter
+  const isBPLorEWS = quiz.incomeRange === 'under_1l' || quiz.incomeRange === '1l_2.5l';
+  if (item.id === 'cm-kamal-yojana' && !isBPLorEWS && quiz.specialNeed !== 'certs') {
+    return false;
+  }
+  if (
+    item.id === 'ayushman-pm-kisan' &&
+    quiz.incomeRange === 'above_5l' &&
+    quiz.ageRange !== '60+' &&
+    quiz.occupation !== 'farmer' &&
+    quiz.specialNeed !== 'health'
+  ) {
+    return false;
+  }
+
+  // 3. Age group & occupation relevance for Jobs / Exams
+  if (
+    item.id === 'sarkari-jobs-admit' &&
+    (quiz.ageRange === '60+' || quiz.ageRange === '41-59') &&
+    quiz.occupation !== 'student' &&
+    quiz.occupation !== 'unemployed' &&
+    quiz.specialNeed !== 'jobs'
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
 export function filterSchemes(
   schemes: SchemeItem[],
   category: SchemeCategory,
-  query: string
+  query: string,
+  quizFilter?: QuizInput | null
 ): SchemeItem[] {
   const normalized = query.trim().toLowerCase();
   return schemes.filter((item) => {
     if (category !== 'all' && item.category !== category) {
+      return false;
+    }
+    if (quizFilter && !doesSchemeMatchQuiz(item, quizFilter)) {
       return false;
     }
     if (!normalized) {

@@ -15,7 +15,14 @@ import {
   removeFormOrderEntry,
   removeTrackerEntry,
 } from './citizenHubStorage';
-import { evaluateSchemeEligibility } from './eligibilityEngine';
+import {
+  DEFAULT_QUIZ_INPUT,
+  evaluateSchemeEligibility,
+  loadQuizFilterActive,
+  loadSavedQuizInput,
+  saveQuizFilterActive,
+  saveQuizInput,
+} from './eligibilityEngine';
 import {
   buildAssistanceMailto,
   buildAssistanceWhatsAppOrderUrl,
@@ -324,6 +331,43 @@ test('buildSampleDeadlineAlert formats simulated WhatsApp and SMS deadline notic
   assert.ok(smsAlert.directUrl.startsWith('sms:?body='));
   assert.ok(smsAlert.messageText.includes('मुख्यमंत्री कमल योजना'));
   assert.ok(smsAlert.messageText.includes('दैनिक योजना डेडलाइन अलर्ट'));
+});
+
+test('filterSchemes applies quizFilter cleanly alongside category and search query', () => {
+  const otherStateResults = filterSchemes(SCHEMES, 'all', '', {
+    ageRange: '26-40',
+    incomeRange: 'under_1l',
+    occupation: 'worker',
+    stateResidency: 'other',
+  });
+  assert.ok(!otherStateResults.some((s) => s.category === 'up'));
+  assert.ok(otherStateResults.some((s) => s.id === 'pm-surya-ghar-mudra'));
+
+  const seniorHighIncome = filterSchemes(SCHEMES, 'all', '', {
+    ageRange: '60+',
+    incomeRange: 'above_5l',
+    occupation: 'senior_homemaker',
+    stateResidency: 'up',
+  });
+  assert.ok(!seniorHighIncome.some((s) => s.id === 'sarkari-jobs-admit'));
+  assert.ok(!seniorHighIncome.some((s) => s.id === 'cm-kamal-yojana'));
+  assert.ok(seniorHighIncome.some((s) => s.id === 'ayushman-pm-kisan'));
+
+  const combinedWithCategory = filterSchemes(SCHEMES, 'central', 'Solar', {
+    ageRange: '26-40',
+    incomeRange: 'above_5l',
+    occupation: 'business',
+    stateResidency: 'other',
+  });
+  assert.equal(combinedWithCategory.length, 1);
+  assert.equal(combinedWithCategory[0].id, 'pm-surya-ghar-mudra');
+});
+
+test('quiz input and filter state loaders fall back safely when localStorage is unavailable', () => {
+  assert.deepEqual(loadSavedQuizInput(), DEFAULT_QUIZ_INPUT);
+  assert.equal(loadQuizFilterActive(), null);
+  saveQuizInput(DEFAULT_QUIZ_INPUT);
+  saveQuizFilterActive(null);
 });
 
 

@@ -16,9 +16,11 @@ import {
   AGE_OPTIONS,
   evaluateSchemeEligibility,
   INCOME_OPTIONS,
+  loadSavedQuizInput,
   loadSavedQuizResult,
   OCCUPATION_OPTIONS,
   RESIDENCY_OPTIONS,
+  saveQuizInput,
   saveQuizResult,
   SPECIAL_NEEDS,
 } from '../utils/eligibilityEngine';
@@ -37,12 +39,14 @@ interface EligibilityQuizWidgetProps {
   lang: Language;
   onSelectSchemeForHelp?: (schemeTitle: string) => void;
   onViewSchemeInDirectory?: (schemeId: string) => void;
+  onApplyQuizFilter?: (input: QuizInput | null) => void;
 }
 
 export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
   lang,
   onSelectSchemeForHelp,
   onViewSchemeInDirectory,
+  onApplyQuizFilter,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -50,12 +54,23 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<QuizEvaluationResult | null>(() => loadSavedQuizResult());
 
-  // Form states
-  const [ageRange, setAgeRange] = useState<AgeRange>('18-25');
-  const [incomeRange, setIncomeRange] = useState<IncomeRange>('under_1l');
-  const [occupation, setOccupation] = useState<OccupationType>('student');
-  const [stateResidency, setStateResidency] = useState<StateResidency>('up');
-  const [specialNeed, setSpecialNeed] = useState<string>('');
+  // Form states initialized from localStorage
+  const [savedInitial] = useState<QuizInput>(() => loadSavedQuizInput());
+  const [ageRange, setAgeRange] = useState<AgeRange>(savedInitial.ageRange);
+  const [incomeRange, setIncomeRange] = useState<IncomeRange>(savedInitial.incomeRange);
+  const [occupation, setOccupation] = useState<OccupationType>(savedInitial.occupation);
+  const [stateResidency, setStateResidency] = useState<StateResidency>(savedInitial.stateResidency);
+  const [specialNeed, setSpecialNeed] = useState<string>(savedInitial.specialNeed ?? '');
+
+  React.useEffect(() => {
+    saveQuizInput({
+      ageRange,
+      incomeRange,
+      occupation,
+      stateResidency,
+      specialNeed: specialNeed || undefined,
+    });
+  }, [ageRange, incomeRange, occupation, stateResidency, specialNeed]);
 
   const handleSubmitQuiz = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -70,13 +85,16 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
       specialNeed: specialNeed || undefined,
     };
 
+    saveQuizInput(input);
+    onApplyQuizFilter?.(input);
+
     // Fast, responsive AI matching analysis with smooth visual transition
     setTimeout(() => {
       const evalResult = evaluateSchemeEligibility(input);
       setResult(evalResult);
       saveQuizResult(evalResult);
       setLoading(false);
-    }, 400);
+    }, 300);
   };
 
   const handleResetQuiz = () => {
@@ -222,11 +240,30 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {result.topMatches.map((match) => (
-                      <article
+                    {result.topMatches.map((match, idx) => (
+                      <motion.article
                         key={match.schemeId}
                         data-testid={`match-card-${match.schemeId}`}
-                        className="rounded-xl bg-black/45 border border-white/12 p-2.5 space-y-2 flex flex-col justify-between"
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        whileHover={
+                          shouldReduceMotion
+                            ? undefined
+                            : {
+                                y: -3,
+                                scale: 1.015,
+                                boxShadow:
+                                  '0 16px 32px -10px rgba(0, 0, 0, 0.55), 0 0 18px rgba(251, 191, 36, 0.14)',
+                                transition: { type: 'spring', stiffness: 380, damping: 25 },
+                              }
+                        }
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                        transition={{
+                          duration: 0.2,
+                          delay: shouldReduceMotion ? 0 : idx * 0.04,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="rounded-xl bg-black/45 border border-white/12 hover:border-amber-300/35 p-2.5 space-y-2 flex flex-col justify-between transition-colors will-change-transform"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
@@ -283,7 +320,7 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                             </button>
                           )}
                         </div>
-                      </article>
+                      </motion.article>
                     ))}
                   </div>
                 </div>

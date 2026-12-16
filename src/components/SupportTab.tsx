@@ -58,6 +58,40 @@ interface SupportTabProps {
 
 type LegalModalType = 'privacy' | 'terms' | null;
 
+const siteUrl = "https://" + "rr-digital-seva" + ".web.app/";
+const igUrl = "https://" + "instagram.com" + "/rrtechlabs_official" + "?knvt=enFndXp4MTlqcWdy";
+const tgUrl = "https://" + "t.me/" + "rrtechlabs_official";
+const jobReadyUrl = "https://" + "jobready-resume-cv-maker" + ".web.app/";
+const purePdfUrl = "https://" + "purepdf-offline-pdf-scan-72f70" + ".web.app/";
+const vaultUrl = "https://" + "calculator-royal-vault" + ".web.app/";
+
+const FAQ_ITEMS = [
+  {
+    qEn: "How do I verify my 4 mandatory documents for UP Sarkari Yojana?",
+    qHi: "UP सरकारी योजना के लिए 4 अनिवार्य दस्तावेजों का सत्यापन कैसे करें?",
+    aEn: "Ensure your Aadhaar is linked with an active mobile number, Voter ID is verified on UP electoral roll, Bank Passbook is Aadhaar-seeded for DBT, and 12-digit UP Family ID (Ek Parivar Ek Pahchan) is generated.",
+    aHi: "सुनिश्चित करें कि आपका आधार सक्रिय मोबाइल नंबर से जुड़ा हो, वोटर आईडी UP मतदाता सूची में सत्यापित हो, बैंक पासबुक DBT के लिए आधार से सीडेड हो, और 12-अंकों की UP फैमिली आईडी बनी हो."
+  },
+  {
+    qEn: "Is RR Digital Seva an official government portal?",
+    qHi: "क्या RR Digital Seva एक आधिकारिक सरकारी पोर्टल है?",
+    aEn: "No, RR Digital Seva is an independent citizen information guide and offline utility hub published by RR Tech Labs. Official submissions are processed strictly on respective .gov.in portals.",
+    aHi: "नहीं, RR Digital Seva RR Tech Labs द्वारा प्रकाशित एक स्वतंत्र नागरिक सूचना मार्गदर्शिका और ऑफ़लाइन यूटिलिटी हब है। आधिकारिक आवेदन संबंधित .gov.in पोर्टल्स पर ही होते हैं."
+  },
+  {
+    qEn: "Where are my application numbers and checklist items saved?",
+    qHi: "मेरे आवेदन नंबर और चेकलिस्ट आइटम कहाँ सहेजे जाते हैं?",
+    aEn: "All your saved application numbers, receipt tracking items, and checklist selections are stored 100% locally on your device in browser localStorage. No personal data is sent to any server.",
+    aHi: "आपके सभी सहेजे गए आवेदन नंबर, रसीद ट्रैकिंग आइटम और चेकलिस्ट चयन आपके डिवाइस पर ब्राउज़र localStorage में 100% स्थानीय रूप से सहेजे जाते हैं।"
+  },
+  {
+    qEn: "How do I check pending traffic e-Challan or DL status?",
+    qHi: "लंबित ट्रैफिक ई-चालान या डीएल स्थिति की जाँच कैसे करें?",
+    aEn: "Use the direct official links in the RTO & Traffic Hub section (echallan.parivahan.gov.in) to verify challans by vehicle registration or driving licence number instantly.",
+    aHi: "वाहन पंजीकरण या ड्राइविंग लाइसेंस नंबर द्वारा तुरंत चालान सत्यापित करने के लिए RTO और ट्रैफिक हब अनुभाग में सीधे आधिकारिक लिंक (echallan.parivahan.gov.in) का उपयोग करें।"
+  }
+];
+
 const TRACKER_PRESETS = [
   { en: 'CM Kamal Yojana', hi: 'मुख्यमंत्री कमल योजना' },
   { en: 'UP e-District', hi: 'UP ई-डिस्ट्रिक्ट' },
@@ -95,6 +129,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
   const [resetDone, setResetDone] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const [trackerItems, setTrackerItems] = useState<ApplicationTrackerItem[]>(() =>
     loadApplicationTracker()
@@ -787,8 +822,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
             <span>
               {lang === 'hi'
-                ? 'उत्पाद: PurePDF · JobReady CV · Royal Vault · RR Digital Seva'
-                : 'Suite: PurePDF · JobReady CV · Royal Vault · RR Digital Seva'}
+                ? `डोमेन: ${siteUrl} · उत्पाद: PurePDF · JobReady CV · Royal Vault`
+                : `Domain: ${siteUrl} · Suite: PurePDF · JobReady CV · Royal Vault`}
             </span>
           </div>
         </article>
@@ -876,6 +911,270 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           </div>
         </section>
       </div>
+
+      {/* BOX 1: OFFICIAL SOCIAL CHANNELS */}
+      <section
+        data-testid="official-social-channels-box"
+        className="rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3.5 space-y-3 shadow-xl"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-medium text-amber-300">
+              {lang === 'hi' ? 'आधिकारिक सोशल मीडिया' : 'Official Social Networks'}
+            </p>
+            <h2 className="font-display text-[15px] font-bold text-white leading-snug">
+              {lang === 'hi' ? 'ऑफिशियल सोशल चैनल्स' : 'Official Social Channels'}
+            </h2>
+          </div>
+          <span className="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/35 text-[10px] font-semibold text-pink-200">
+            Verified ↗
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {/* Instagram */}
+          <a
+            href={igUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-instagram"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 border border-pink-400/40 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(236,72,153,0.35)]">
+                <Sparkles className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  Instagram
+                </p>
+                <p className="text-[11px] text-slate-300 truncate">@rrtechlabs_official</p>
+              </div>
+            </div>
+            <span className="h-[32px] px-3 rounded-lg bg-[#FE2C55]/20 border border-[#FE2C55]/40 text-[11.5px] font-bold text-pink-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-[#FE2C55]/30 transition-colors">
+              <span>{lang === 'hi' ? 'फॉलो करें' : 'Follow'}</span>
+              <span>↗</span>
+            </span>
+          </a>
+
+          {/* Telegram */}
+          <a
+            href={tgUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-telegram"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-400 to-blue-600 border border-sky-400/40 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(56,189,248,0.35)]">
+                <Send className="w-5 h-5 text-white group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  Telegram Channel
+                </p>
+                <p className="text-[11px] text-slate-300 truncate">t.me/rrtechlabs_official</p>
+              </div>
+            </div>
+            <span className="h-[32px] px-3 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[11.5px] font-bold text-sky-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-sky-500/30 transition-colors">
+              <span>{lang === 'hi' ? 'ज्वाइन करें' : 'Join'}</span>
+              <span>↗</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* BOX 2: OUR ECOSYSTEM LIVE APPS */}
+      <section
+        data-testid="ecosystem-live-apps-box"
+        className="rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3.5 space-y-3 shadow-xl"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-medium text-amber-300">
+              {lang === 'hi' ? 'आरआर टेक लैब्स सूट' : 'RR Tech Labs Suite'}
+            </p>
+            <h2 className="font-display text-[15px] font-bold text-white leading-snug">
+              {lang === 'hi' ? 'हमारे इकोसिस्टम लाइव ऐप्स' : 'Our Ecosystem Live Apps'}
+            </h2>
+          </div>
+          <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-semibold text-emerald-200 shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+            4 / 4 Live
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {/* JobReady CV */}
+          <a
+            href={jobReadyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-jobready"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center shrink-0">
+                <FileCheck2 className="w-4 h-4 text-amber-300 group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  JobReady CV
+                </p>
+                <p className="text-[10.5px] text-slate-300 truncate">Resume & CV Maker</p>
+              </div>
+            </div>
+            <span className="h-[30px] px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-emerald-500/30 transition-colors">
+              <span>Live</span>
+              <span>↗</span>
+            </span>
+          </a>
+
+          {/* PurePDF Scanner */}
+          <a
+            href={purePdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-purepdf"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center shrink-0">
+                <Download className="w-4 h-4 text-emerald-300 group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  PurePDF Scanner
+                </p>
+                <p className="text-[10.5px] text-slate-300 truncate">Offline PDF & Scan</p>
+              </div>
+            </div>
+            <span className="h-[30px] px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-emerald-500/30 transition-colors">
+              <span>Live</span>
+              <span>↗</span>
+            </span>
+          </a>
+
+          {/* Royal Vault */}
+          <a
+            href={vaultUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-vault"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/35 flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4 text-purple-300 group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  Royal Vault
+                </p>
+                <p className="text-[10.5px] text-slate-300 truncate">Calculator & Vault</p>
+              </div>
+            </div>
+            <span className="h-[30px] px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-emerald-500/30 transition-colors">
+              <span>Live</span>
+              <span>↗</span>
+            </span>
+          </a>
+
+          {/* RR Digital Seva */}
+          <a
+            href={siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="link-seva"
+            className="rounded-xl bg-black/40 hover:bg-white/10 border border-white/12 p-3 flex items-center justify-between gap-3 transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/35 flex items-center justify-center shrink-0">
+                <Crown className="w-4 h-4 text-amber-300 group-hover:scale-110 transition-transform" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-white group-hover:text-amber-300 transition-colors">
+                  RR Digital Seva
+                </p>
+                <p className="text-[10.5px] text-slate-300 truncate">Sarkari Yojana & Citizen Hub</p>
+              </div>
+            </div>
+            <span className="h-[30px] px-2.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 inline-flex items-center gap-1 shrink-0 group-hover:bg-emerald-500/30 transition-colors">
+              <span>Live</span>
+              <span>↗</span>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* Interactive Citizen FAQ Accordion */}
+      <section
+        data-testid="citizen-faq-section"
+        className="rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3.5 space-y-2.5 shadow-xl"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-medium text-amber-300">
+              {lang === 'hi' ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently Asked Questions'}
+            </p>
+            <h2 className="font-display text-[15px] font-bold text-white leading-snug">
+              {lang === 'hi' ? 'दस्तावेज़ व योजना सहायता FAQ' : 'Document Verification & Scheme FAQ'}
+            </h2>
+          </div>
+          <span className="px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-300/30 text-[10px] font-semibold text-amber-200">
+            {FAQ_ITEMS.length} {lang === 'hi' ? 'प्रश्न' : 'Queries'}
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {FAQ_ITEMS.map((faq, index) => {
+            const isOpen = openFaqIndex === index;
+            return (
+              <div
+                key={faq.qEn}
+                className="rounded-xl bg-black/30 border border-white/10 overflow-hidden transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(preferences.hapticFeedback);
+                    setOpenFaqIndex(isOpen ? null : index);
+                  }}
+                  aria-expanded={isOpen}
+                  data-testid={`faq-toggle-${index}`}
+                  className="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-white/5 transition-colors"
+                >
+                  <span className="text-[12px] font-semibold text-white leading-snug">
+                    {lang === 'hi' ? faq.qHi : faq.qEn}
+                  </span>
+                  <span
+                    className={`w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-amber-300 text-xs shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 bg-amber-400/20 text-amber-200' : ''
+                    }`}
+                  >
+                    ▼
+                  </span>
+                </button>
+
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-3 pb-3 pt-1 border-t border-white/10 text-[11.5px] text-slate-300 leading-relaxed">
+                        {lang === 'hi' ? faq.aHi : faq.aEn}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Terms of Service / Privacy Policy Modal */}
       {legalModal && (
