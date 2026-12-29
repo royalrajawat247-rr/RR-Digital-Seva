@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  Bookmark,
   Check,
   ChevronDown,
   ChevronUp,
@@ -19,6 +20,10 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { Language, QuizInput, SchemeCategory, SchemeItem } from '../types';
 import { loadQuizFilterActive, saveQuizFilterActive } from '../utils/eligibilityEngine';
 import {
+  getBookmarkedSchemes,
+  toggleSchemeBookmark,
+} from '../utils/bookmarks';
+import {
   filterSchemes,
   formatDocsForWhatsApp,
 } from '../utils/logic';
@@ -27,7 +32,6 @@ import {
   loadLocalStorageSnapshot,
   persistOfflineCache,
 } from '../utils/offlineCache';
-import { DocumentChecklistCard } from './DocumentChecklistCard';
 import { EligibilityQuizWidget } from './EligibilityQuizWidget';
 
 interface YojanaHubProps {
@@ -48,9 +52,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
   );
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
   const [copiedDocSchemeId, setCopiedDocSchemeId] = useState<string | null>(null);
-  const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>(
-    initialSnap.checkedDocs
-  );
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(initialSnap.bookmarkedIds);
 
   useEffect(() => {
     let active = true;
@@ -59,26 +61,21 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
       if (hydrated.schemes.length > 0) {
         setCachedSchemes(hydrated.schemes);
       }
-      if (Object.keys(hydrated.checkedDocs).length > 0) {
-        setCheckedDocs(hydrated.checkedDocs);
+      if (hydrated.bookmarkedIds.length > 0) {
+        setBookmarkedIds(hydrated.bookmarkedIds);
       }
     });
 
-    const handleReset = () => {
-      setCheckedDocs({});
-    };
     const handleClearAll = () => {
-      setCheckedDocs({});
+      setBookmarkedIds([]);
       setActiveQuizFilter(null);
       setQuery('');
       setCategory('all');
     };
-    window.addEventListener('rr-checklists-reset', handleReset);
     window.addEventListener('rr-local-data-cleared', handleClearAll);
 
     return () => {
       active = false;
-      window.removeEventListener('rr-checklists-reset', handleReset);
       window.removeEventListener('rr-local-data-cleared', handleClearAll);
     };
   }, []);
@@ -86,9 +83,14 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
   useEffect(() => {
     void persistOfflineCache({
       schemes: cachedSchemes.length > 0 ? cachedSchemes : SCHEMES,
-      checkedDocs,
+      bookmarkedIds,
     });
-  }, [cachedSchemes, checkedDocs]);
+  }, [cachedSchemes, bookmarkedIds]);
+
+  const pinnedSchemes = useMemo(
+    () => getBookmarkedSchemes(cachedSchemes, bookmarkedIds),
+    [cachedSchemes, bookmarkedIds]
+  );
 
   const filteredSchemes = useMemo(
     () => filterSchemes(cachedSchemes, category, query, activeQuizFilter),
@@ -96,6 +98,10 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
   );
 
   const hasActiveFilters = category !== 'all' || query.trim() !== '' || activeQuizFilter !== null;
+
+  const handleToggleBookmark = (schemeId: string) => {
+    setBookmarkedIds((prev) => toggleSchemeBookmark(prev, schemeId));
+  };
 
   const handleApplyQuizFilter = (nextFilter: QuizInput | null) => {
     setActiveQuizFilter(nextFilter);
@@ -107,10 +113,6 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
     setQuery('');
     setActiveQuizFilter(null);
     saveQuizFilterActive(null);
-  };
-
-  const toggleChecklistDoc = (docId: string) => {
-    setCheckedDocs((prev) => ({ ...prev, [docId]: !prev[docId] }));
   };
 
   const toggleSteps = (schemeId: string) => {
@@ -210,25 +212,60 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleCopyDocsChecklist(scheme)}
-              data-testid={`copy-docs-${scheme.id}`}
-              aria-label={`${lang === 'hi' ? 'दस्तावेज़ कॉपी करें' : 'Copy documents for'} ${scheme.title[lang]}`}
-              className="rr-btn-glass h-[32px] px-2.5 rounded-lg text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
-            >
-              {docsCopied ? (
-                <>
-                  <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
-                  <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3 h-3" aria-hidden="true" />
-                  <span>{lang === 'hi' ? 'दस्तावेज़' : 'Copy Docs'}</span>
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleToggleBookmark(scheme.id)}
+                data-testid={`bookmark-scheme-${scheme.id}`}
+                aria-pressed={bookmarkedIds.includes(scheme.id)}
+                aria-label={
+                  bookmarkedIds.includes(scheme.id)
+                    ? `${lang === 'hi' ? 'बुकमार्क हटाएं:' : 'Remove bookmark for'} ${scheme.title[lang]}`
+                    : `${lang === 'hi' ? 'योजना सेव करें:' : 'Bookmark scheme'} ${scheme.title[lang]}`
+                }
+                title={
+                  bookmarkedIds.includes(scheme.id)
+                    ? lang === 'hi'
+                      ? 'बुकमार्क हटाएं'
+                      : 'Remove Bookmark'
+                    : lang === 'hi'
+                      ? 'ऑफ़लाइन बुकमार्क करें'
+                      : 'Save Offline Bookmark'
+                }
+                className={`h-[32px] w-[32px] rounded-lg inline-flex items-center justify-center shrink-0 transition-transform ${
+                  bookmarkedIds.includes(scheme.id)
+                    ? 'rr-btn-primary rr-btn-primary-amber text-amber-300'
+                    : 'rr-btn-glass text-slate-300 hover:text-amber-200'
+                }`}
+              >
+                <Bookmark
+                  className={`w-3.5 h-3.5 ${
+                    bookmarkedIds.includes(scheme.id) ? 'fill-amber-300 text-amber-300' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleCopyDocsChecklist(scheme)}
+                data-testid={`copy-docs-${scheme.id}`}
+                aria-label={`${lang === 'hi' ? 'दस्तावेज़ कॉपी करें' : 'Copy documents for'} ${scheme.title[lang]}`}
+                className="rr-btn-glass h-[32px] px-2.5 rounded-lg text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+              >
+                {docsCopied ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-300" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'कॉपी हुआ' : 'Copied'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" aria-hidden="true" />
+                    <span>{lang === 'hi' ? 'दस्तावेज़' : 'Copy Docs'}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <p className="text-[12px] text-slate-200/90 mt-2 leading-relaxed">
@@ -420,6 +457,99 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         </div>
       )}
 
+      {/* Pinned Offline Favorite Schemes Strip (above all scheme cards) */}
+      <AnimatePresence initial={false}>
+        {pinnedSchemes.length > 0 && (
+          <motion.section
+            data-testid="pinned-favorites-strip"
+            aria-label={lang === 'hi' ? 'पसंदीदा पिन की गई योजनाएं' : 'Pinned Favorite Schemes'}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            className="rr-glass-card rounded-2xl bg-black/80 border border-amber-300/30 p-3 space-y-2 shadow-xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Bookmark className="w-4 h-4 text-amber-300 fill-amber-300 shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <h2 className="font-display text-[13.5px] font-bold rr-gradient-text leading-tight">
+                    {lang === 'hi'
+                      ? 'पसंदीदा ऑफ़लाइन योजनाएं (Pinned)'
+                      : 'Pinned Offline Favorites'}
+                  </h2>
+                  <p className="text-[10.5px] text-slate-300 leading-tight">
+                    {lang === 'hi'
+                      ? `${pinnedSchemes.length} योजनाएं ऑफ़लाइन त्वरित एक्सेस के लिए पिन की गई हैं`
+                      : `${pinnedSchemes.length} scheme${pinnedSchemes.length === 1 ? '' : 's'} saved offline for instant access`}
+                  </p>
+                </div>
+              </div>
+              <span
+                data-testid="pinned-favorites-count"
+                className="text-[11px] font-bold tabular-nums text-amber-200 px-2 py-0.5 rounded-md bg-black/75 border border-amber-300/35 shrink-0"
+              >
+                {pinnedSchemes.length}
+              </span>
+            </div>
+
+            <div className="flex gap-2 overflow-x-auto pb-1 snap-x">
+              {pinnedSchemes.map((fav) => (
+                <article
+                  key={`fav-${fav.id}`}
+                  data-testid={`pinned-favorite-card-${fav.id}`}
+                  className="min-w-[235px] max-w-[270px] snap-start shrink-0 rounded-xl bg-black/80 border border-white/15 p-2.5 flex flex-col justify-between gap-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-medium text-amber-300 truncate">
+                        {fav.categoryLabel[lang]}
+                      </p>
+                      <h3 className="font-display text-[12.5px] font-bold text-white leading-snug truncate">
+                        {fav.title[lang]}
+                      </h3>
+                      <p className="text-[10.5px] text-slate-300/85 line-clamp-2 mt-0.5 leading-snug">
+                        {fav.subtitle[lang]}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleToggleBookmark(fav.id)}
+                      data-testid={`unpin-favorite-${fav.id}`}
+                      aria-label={`${lang === 'hi' ? 'पिन हटाएं:' : 'Unpin favorite'} ${fav.title[lang]}`}
+                      className="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 flex items-center justify-center shrink-0 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 pt-1 border-t border-white/10">
+                    {fav.links[0] && (
+                      <a
+                        href={fav.links[0].url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rr-btn-glass flex-1 h-[30px] px-2 rounded-lg text-[10.5px] font-semibold text-white inline-flex items-center justify-center gap-1 truncate"
+                      >
+                        <span className="truncate">{fav.links[0].label[lang]}</span>
+                        <ExternalLink className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onRequestFormHelp(fav.title[lang])}
+                      className="rr-btn-glass h-[30px] px-2 rounded-lg text-[10.5px] font-medium text-sky-200 whitespace-nowrap shrink-0"
+                    >
+                      {lang === 'hi' ? 'फॉर्म मदद' : 'Assist'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
       {/* Animated Scheme Results */}
       {filteredSchemes.length === 0 ? (
         <div className="rr-glass-card rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/12 p-6 text-center">
@@ -458,12 +588,21 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
         </motion.div>
       )}
 
-      {/* Compact 4-Document Checklist with Printable / Save PDF Slip Formatter */}
-      <DocumentChecklistCard
-        lang={lang}
-        checkedDocs={checkedDocs}
-        onToggleDoc={toggleChecklistDoc}
-      />
+      {/* Centered 300x250 Smoked-Glass Display Ad Container (in former checklist slot) */}
+      <section
+        aria-label="Sponsored"
+        data-testid="yojana-sponsored-slot"
+        className="flex flex-col items-center justify-center pt-1 pb-2"
+      >
+        <div
+          id="adsterra-banner-300x250"
+          data-testid="adsterra-banner-300x250"
+          className="rr-ad-slot-glass w-[300px] max-w-full min-h-[250px] mx-auto rounded-2xl overflow-hidden shrink-0 flex items-center justify-center"
+        />
+        <span className="mt-2 text-[10.5px] font-medium text-slate-400/90 tracking-wide text-center">
+          Sponsored • RR Tech Labs
+        </span>
+      </section>
     </div>
   );
 };

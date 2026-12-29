@@ -1,19 +1,10 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  AlertTriangle,
-  Building2,
   CheckCircle2,
   ChevronDown,
-  Database,
-  Download,
   ExternalLink,
-  FileText,
-  FolderCheck,
-  Headphones,
-  Info,
   Mail,
-  ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import { Language } from '../types';
@@ -24,6 +15,7 @@ import {
   SOCIAL_URLS,
 } from '../utils/links';
 import { SUPPORT_EMAIL } from '../utils/logic';
+import { Emblem3DId, NavAndSupportEmblem3D } from './NavAndSupportEmblem3D';
 
 interface LegalTrustHubProps {
   lang: Language;
@@ -31,10 +23,7 @@ interface LegalTrustHubProps {
 }
 
 interface DisclosureItem {
-  id: string;
-  icon: React.ComponentType<{ className?: string }>;
-  badgeBg: string;
-  iconColor: string;
+  id: Emblem3DId;
   titleEn: string;
   titleHi: string;
   pill?: string;
@@ -43,83 +32,47 @@ interface DisclosureItem {
 const DISCLOSURE_ITEMS: DisclosureItem[] = [
   {
     id: 'privacy',
-    icon: ShieldCheck,
-    badgeBg:
-      'from-emerald-400/35 via-emerald-600/25 to-emerald-950 border-emerald-400/50 shadow-[0_0_16px_rgba(16,185,129,0.4)]',
-    iconColor: 'text-emerald-200',
     titleEn: '100% On-Device Privacy Policy',
     titleHi: '100% ऑन-डिवाइस प्राइवेसी पॉलिसी',
   },
   {
     id: 'terms',
-    icon: FileText,
-    badgeBg:
-      'from-blue-400/35 via-indigo-600/25 to-slate-950 border-blue-400/50 shadow-[0_0_16px_rgba(59,130,246,0.4)]',
-    iconColor: 'text-blue-200',
     titleEn: 'Terms & Conditions',
     titleHi: 'नियम एवं शर्तें (Terms & Conditions)',
   },
   {
     id: 'disclaimer',
-    icon: AlertTriangle,
-    badgeBg:
-      'from-amber-400/35 via-amber-600/25 to-amber-950 border-amber-400/55 shadow-[0_0_16px_rgba(245,158,11,0.42)]',
-    iconColor: 'text-amber-200',
     titleEn: 'Disclaimer & Non-Government Notice',
     titleHi: 'अस्वीकरण व गैर-सरकारी सूचना',
   },
   {
     id: 'data-safety',
-    icon: Database,
-    badgeBg:
-      'from-fuchsia-400/35 via-pink-600/25 to-slate-950 border-pink-400/50 shadow-[0_0_16px_rgba(236,72,153,0.42)]',
-    iconColor: 'text-pink-200',
     titleEn: 'Data Safety & Clear Local Data',
     titleHi: 'डेटा सुरक्षा व लोकल डेटा साफ़ करें',
   },
   {
     id: 'about',
-    icon: Building2,
-    badgeBg:
-      'from-violet-400/35 via-purple-600/25 to-slate-950 border-violet-400/50 shadow-[0_0_16px_rgba(139,92,246,0.42)]',
-    iconColor: 'text-violet-200',
     titleEn: 'About RR Tech Labs',
     titleHi: 'RR Tech Labs के बारे में',
     pill: 'v3.0',
   },
   {
     id: 'support',
-    icon: Headphones,
-    badgeBg:
-      'from-cyan-400/35 via-sky-600/25 to-slate-950 border-cyan-400/50 shadow-[0_0_16px_rgba(6,182,212,0.42)]',
-    iconColor: 'text-cyan-200',
     titleEn: 'Direct Support & Bug Report',
     titleHi: 'सीधा सपोर्ट व बग रिपोर्ट',
   },
   {
     id: 'faq-docs',
-    icon: FolderCheck,
-    badgeBg:
-      'from-teal-400/35 via-teal-600/25 to-slate-950 border-teal-400/50 shadow-[0_0_16px_rgba(20,184,166,0.42)]',
-    iconColor: 'text-teal-200',
     titleEn: 'How do I verify my 4 mandatory documents for UP Sarkari Yojana?',
     titleHi: 'UP सरकारी योजना के 4 अनिवार्य दस्तावेज़ कैसे सत्यापित करें?',
   },
   {
     id: 'faq-storage',
-    icon: Info,
-    badgeBg:
-      'from-purple-400/35 via-indigo-600/25 to-slate-950 border-purple-400/50 shadow-[0_0_16px_rgba(168,85,247,0.42)]',
-    iconColor: 'text-purple-200',
     titleEn: 'Where are my application numbers and checklist items saved?',
     titleHi: 'मेरे आवेदन नंबर और चेकलिस्ट आइटम कहाँ सहेजे जाते हैं?',
   },
   {
     id: 'faq-install',
-    icon: Download,
-    badgeBg:
-      'from-orange-400/35 via-amber-600/25 to-slate-950 border-orange-400/50 shadow-[0_0_16px_rgba(249,115,22,0.42)]',
-    iconColor: 'text-orange-200',
     titleEn: 'How do I install RR Digital Seva on my Home Screen?',
     titleHi: 'RR Digital Seva को अपनी होम स्क्रीन पर कैसे इंस्टॉल करें?',
   },
@@ -139,7 +92,6 @@ export const LegalTrustHub: React.FC<LegalTrustHubProps> = ({ lang, hapticEnable
     triggerHaptic(hapticEnabled);
     clearRRLocalStorage();
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('rr-checklists-reset'));
       window.dispatchEvent(new Event('rr-local-data-cleared'));
     }
     setClearToast(
@@ -335,19 +287,21 @@ export const LegalTrustHub: React.FC<LegalTrustHubProps> = ({ lang, hapticEnable
       data-testid="legal-trust-hub"
       className="rr-glass-card relative rounded-2xl bg-black/85 backdrop-blur-xl border border-white/15 p-3.5 sm:p-4 shadow-2xl space-y-3 overflow-hidden"
     >
-      <div className="space-y-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-300/90">
-          RR Tech Labs • Trust &amp; Disclosure
-        </p>
-        <h2 className="font-display text-[17px] sm:text-[19px] font-extrabold rr-gradient-text leading-snug">
-          Legal, Trust &amp; Company Disclosure Hub
-        </h2>
+      <div className="flex items-center gap-2.5">
+        <NavAndSupportEmblem3D emblemId="trust-hub" size="sm" />
+        <div className="space-y-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-cyan-300/90">
+            RR Tech Labs • Trust &amp; Disclosure
+          </p>
+          <h2 className="font-display text-[17px] sm:text-[19px] font-extrabold rr-gradient-text leading-snug">
+            Legal, Trust &amp; Company Disclosure Hub
+          </h2>
+        </div>
       </div>
 
       <div className="space-y-2">
         {DISCLOSURE_ITEMS.map((item) => {
           const isOpen = openId === item.id;
-          const Icon = item.icon;
           return (
             <div
               key={item.id}
@@ -365,13 +319,7 @@ export const LegalTrustHub: React.FC<LegalTrustHubProps> = ({ lang, hapticEnable
                 className="w-full px-3 py-2.5 flex items-center justify-between gap-2.5 text-left"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={`w-9 h-9 rounded-xl bg-gradient-to-br ${item.badgeBg} border flex items-center justify-center shrink-0 relative overflow-hidden`}
-                    aria-hidden="true"
-                  >
-                    <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
-                    <Icon className={`w-4 h-4 relative z-10 ${item.iconColor}`} />
-                  </span>
+                  <NavAndSupportEmblem3D emblemId={item.id} size="sm" active={isOpen} />
                   <span className="text-[12.5px] sm:text-[13px] font-semibold text-slate-100 leading-snug">
                     {lang === 'hi' ? item.titleHi : item.titleEn}
                   </span>

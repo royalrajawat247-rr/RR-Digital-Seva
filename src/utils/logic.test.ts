@@ -40,9 +40,13 @@ import {
   persistOfflineCache,
 } from './offlineCache';
 import {
-  buildPrintableDocumentChecklistHtml,
-  formatDocumentChecklistSlipText,
-} from './documentChecklistSlip';
+  BOOKMARKS_STORAGE_KEY,
+  getBookmarkedSchemes,
+  loadBookmarkedSchemeIds,
+  normalizeBookmarkedIds,
+  saveBookmarkedSchemeIds,
+  toggleSchemeBookmark,
+} from './bookmarks';
 import { buildAppSharePayload, buildAssistanceSharePayload } from './webShare';
 
 test('cycleTheme rotates smoothly through cosmic -> leaves -> amoled -> cosmic', () => {
@@ -140,7 +144,7 @@ test('offline cache loads defaults safely and persists state cleanly', async () 
 
   const cachedAt = await persistOfflineCache({
     schemes: SCHEMES,
-    checkedDocs: { aadhaar: true, voter: true },
+    bookmarkedIds: [SCHEMES[0].id],
   });
   assert.ok(typeof cachedAt === 'number' && cachedAt > 0);
 });
@@ -431,43 +435,6 @@ test('enforces clean scheme catalog, 5/5 apps, updated social URLs, and clearRRL
   assert.equal(removed.length, RR_LOCAL_STORAGE_KEYS.length);
 });
 
-test('documentChecklistSlip formats honest bilingual reminder slip without fake receipt cues', () => {
-  const checked = { aadhaar: true, voter: false, bank: true, family: false };
-  const fixedTs = 1734250000000;
-
-  const enText = formatDocumentChecklistSlipText(checked, 'en', fixedTs, 'Aarav <Test>');
-  assert.ok(enText.includes('Personal 4-Document Checklist'));
-  assert.ok(enText.includes('Self-checked reminder list (Not a govt verification or receipt)'));
-  assert.ok(enText.includes('2/4 Ticked'));
-  assert.ok(enText.includes('[Ticked ✓] Aadhaar Card'));
-  assert.ok(enText.includes('[Pending] Voter ID (EPIC)'));
-  assert.ok(enText.includes('Aarav <Test>'));
-  assert.ok(!enText.includes('RR-DOC-'));
-  assert.ok(!enText.includes('VERIFIED'));
-  assert.ok(!enText.includes('4/4 Verified'));
-
-  const hiText = formatDocumentChecklistSlipText(checked, 'hi', fixedTs, 'आरव');
-  assert.ok(hiText.includes('व्यक्तिगत 4-दस्तावेज़ चेकलिस्ट'));
-  assert.ok(hiText.includes('2/4 चिह्नित'));
-  assert.ok(hiText.includes('चिह्नित ✓'));
-  assert.ok(hiText.includes('बाकी'));
-  assert.ok(!hiText.includes('RR-DOC-'));
-  assert.ok(!hiText.includes('सत्यापित'));
-
-  const html = buildPrintableDocumentChecklistHtml(checked, 'en', fixedTs, 'Aarav <Test>');
-  assert.ok(html.includes('Aarav &lt;Test&gt;'));
-  assert.ok(!html.includes('Aarav <Test>'));
-  assert.ok(html.includes('Personal 4-Document Checklist'));
-  assert.ok(html.includes('Self-checked reminder list (Not a govt verification or receipt)'));
-  assert.ok(html.includes('Ticked ✓'));
-  assert.ok(html.includes('Pending'));
-  assert.ok(html.includes('2/4 Ticked'));
-  assert.ok(html.includes('background: #000000'));
-  assert.ok(!html.includes('RR-DOC-'));
-  assert.ok(!html.includes('VERIFIED'));
-  assert.ok(!html.includes('Verified ✓'));
-});
-
 test('FORM_SERVICE_OPTIONS maps all 6 services to their exact official portal URLs', () => {
   const expected: Record<string, string> = {
     'surya-mudra': 'https://pmsuryaghar.gov.in/',
@@ -481,4 +448,42 @@ test('FORM_SERVICE_OPTIONS maps all 6 services to their exact official portal UR
   for (const opt of FORM_SERVICE_OPTIONS) {
     assert.equal(opt.portalUrl, expected[opt.id], `Mismatch portalUrl for ${opt.id}`);
   }
+});
+
+test('bookmarks utility normalizes IDs, toggles favorites in reverse-recency order, and persists safely', () => {
+  const firstId = SCHEMES[0].id;
+  const secondId = SCHEMES[1].id;
+
+  assert.deepEqual(
+    normalizeBookmarkedIds([secondId, 'unknown-removed-scheme', firstId, secondId, 42]),
+    [secondId, firstId]
+  );
+
+  let bookmarks = toggleSchemeBookmark([], firstId);
+  assert.deepEqual(bookmarks, [firstId]);
+
+  bookmarks = toggleSchemeBookmark(bookmarks, secondId);
+  assert.deepEqual(bookmarks, [secondId, firstId]);
+
+  // Unknown scheme ID should be ignored
+  assert.deepEqual(toggleSchemeBookmark(bookmarks, 'non-existent-scheme'), [secondId, firstId]);
+
+  const pinned = getBookmarkedSchemes(SCHEMES, bookmarks);
+  assert.deepEqual(pinned.map((s) => s.id), [secondId, firstId]);
+
+  bookmarks = toggleSchemeBookmark(bookmarks, secondId);
+  assert.deepEqual(bookmarks, [firstId]);
+
+  const memStore: Record<string, string> = {};
+  const mockStorage = {
+    getItem(k: string) {
+      return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+    },
+    setItem(k: string, v: string) {
+      memStore[k] = v;
+    },
+  };
+  saveBookmarkedSchemeIds([firstId, secondId], mockStorage);
+  assert.deepEqual(loadBookmarkedSchemeIds(mockStorage), [firstId, secondId]);
+  assert.ok(RR_LOCAL_STORAGE_KEYS.includes(BOOKMARKS_STORAGE_KEY));
 });

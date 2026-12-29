@@ -197,18 +197,6 @@ export const FreeTools: React.FC<FreeToolsProps> = ({ lang }) => {
           />
         ))}
       </div>
-
-      {/* Clean, Isolated, Empty Adsterra 300x250 Display Ad Container Below Apps */}
-      <section aria-label="Sponsored" className="flex flex-col items-center pt-2 pb-2">
-        <span className="text-[10px] font-medium text-slate-400 tracking-wide">
-          {lang === 'hi' ? 'प्रायोजित · Sponsored' : 'Sponsored'}
-        </span>
-        <div
-          id="adsterra-banner-300x250"
-          data-testid="adsterra-banner-300x250"
-          className="w-[300px] min-h-[250px] my-4 mx-auto rounded-xl border border-white/12 bg-black/25 overflow-hidden shrink-0"
-        />
-      </section>
     </div>
   );
 };

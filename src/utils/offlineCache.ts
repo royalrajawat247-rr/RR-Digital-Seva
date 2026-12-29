@@ -1,8 +1,8 @@
 import { SCHEMES } from '../data/schemes';
 import { SchemeItem } from '../types';
+import { loadBookmarkedSchemeIds, normalizeBookmarkedIds, saveBookmarkedSchemeIds } from './bookmarks';
 
 export const OFFLINE_DIRECTORY_KEY = 'rr_yojana_directory_cache_v1';
-export const OFFLINE_CHECKLIST_KEY = 'rr_up_docs_v1';
 
 const IDB_NAME = 'rr_digital_seva_db';
 const IDB_STORE = 'offline_cache';
@@ -11,7 +11,7 @@ const CACHE_SCHEMA_VERSION = 3;
 
 export interface CachedYojanaPayload {
   schemes: SchemeItem[];
-  checkedDocs: Record<string, boolean>;
+  bookmarkedIds: string[];
   cachedAt: number;
   schemaVersion?: number;
 }
@@ -106,7 +106,6 @@ async function idbGet<T>(key: string): Promise<T | null> {
 
 export function loadLocalStorageSnapshot(): CachedYojanaPayload {
   let schemes: SchemeItem[] = SCHEMES;
-  let checkedDocs: Record<string, boolean> = {};
   let cachedAt = Date.now();
 
   if (typeof localStorage !== 'undefined') {
@@ -128,26 +127,23 @@ export function loadLocalStorageSnapshot(): CachedYojanaPayload {
     } catch {
       // Fallback to bundled schemes
     }
-
-    try {
-      const docsRaw = localStorage.getItem(OFFLINE_CHECKLIST_KEY);
-      if (docsRaw) {
-        checkedDocs = JSON.parse(docsRaw) as Record<string, boolean>;
-      }
-    } catch {
-      checkedDocs = {};
-    }
   }
 
-  return { schemes, checkedDocs, cachedAt, schemaVersion: CACHE_SCHEMA_VERSION };
+  const bookmarkedIds = loadBookmarkedSchemeIds();
+
+  return { schemes, bookmarkedIds, cachedAt, schemaVersion: CACHE_SCHEMA_VERSION };
 }
 
 export async function persistOfflineCache(payload: {
   schemes: SchemeItem[];
-  checkedDocs: Record<string, boolean>;
+  bookmarkedIds?: string[];
 }): Promise<number> {
   const cachedAt = Date.now();
   const normalizedSchemes = normalizeCachedSchemes(payload.schemes);
+  const normalizedBookmarks =
+    payload.bookmarkedIds !== undefined
+      ? saveBookmarkedSchemeIds(payload.bookmarkedIds)
+      : loadBookmarkedSchemeIds();
 
   if (typeof localStorage !== 'undefined') {
     try {
@@ -159,7 +155,6 @@ export async function persistOfflineCache(payload: {
           schemaVersion: CACHE_SCHEMA_VERSION,
         })
       );
-      localStorage.setItem(OFFLINE_CHECKLIST_KEY, JSON.stringify(payload.checkedDocs));
     } catch {
       // Ignore storage quota errors
     }
@@ -168,7 +163,7 @@ export async function persistOfflineCache(payload: {
   try {
     await idbSet('yojana_state', {
       schemes: normalizedSchemes,
-      checkedDocs: payload.checkedDocs,
+      bookmarkedIds: normalizedBookmarks,
       cachedAt,
       schemaVersion: CACHE_SCHEMA_VERSION,
     });
@@ -181,15 +176,18 @@ export async function persistOfflineCache(payload: {
 
 export async function hydrateOfflineCache(): Promise<CachedYojanaPayload> {
   const local = loadLocalStorageSnapshot();
-  const hasLocalChecklistKey =
-    typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_CHECKLIST_KEY) !== null;
+  const hasLocalBookmarksKey =
+    typeof localStorage !== 'undefined' &&
+    localStorage.getItem('rr_yojana_bookmarks_v1') !== null;
 
   try {
     const idbData = await idbGet<CachedYojanaPayload>('yojana_state');
     if (idbData && Array.isArray(idbData.schemes) && idbData.schemes.length > 0) {
       return {
         schemes: normalizeCachedSchemes(idbData.schemes),
-        checkedDocs: hasLocalChecklistKey ? local.checkedDocs : idbData.checkedDocs || {},
+        bookmarkedIds: hasLocalBookmarksKey
+          ? local.bookmarkedIds
+          : normalizeBookmarkedIds(idbData.bookmarkedIds),
         cachedAt: idbData.cachedAt || local.cachedAt,
         schemaVersion: CACHE_SCHEMA_VERSION,
       };

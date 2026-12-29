@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  BookmarkCheck,
   Check,
   Copy,
   Crown,
@@ -14,13 +13,9 @@ import {
   Plus,
   Printer,
   ReceiptText,
-  RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Trash2,
-  Type,
-  Vibrate,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -39,13 +34,13 @@ import {
   getReceiptVerificationCode,
   loadApplicationTracker,
   removeTrackerEntry,
-  resetAllSavedChecklists,
   triggerHaptic,
 } from '../utils/citizenHubStorage';
 import { RR_SITE_URL, SOCIAL_URLS } from '../utils/links';
 import { buildWhatsAppShareUrl, SUPPORT_EMAIL } from '../utils/logic';
 import { AppLogo3D, AppLogoId } from './AppLogo3D';
 import { LegalTrustHub } from './LegalTrustHub';
+import { NavAndSupportEmblem3D } from './NavAndSupportEmblem3D';
 import { PWAInstallButton } from './PWAInstallButton';
 import { SocialNeonLogo } from './SocialNeonLogo';
 
@@ -93,8 +88,6 @@ export const SupportTab: React.FC<SupportTabProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [legalModal, setLegalModal] = useState<LegalModalType>(null);
-  const [resetDone, setResetDone] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   const [trackerItems, setTrackerItems] = useState<ApplicationTrackerItem[]>(() =>
     loadApplicationTracker()
@@ -152,18 +145,6 @@ export const SupportTab: React.FC<SupportTabProps> = ({
       ...prev,
       seniorLargeText: !prev.seniorLargeText,
     }));
-  };
-
-  const handleResetChecklists = async () => {
-    triggerHaptic(preferences.hapticFeedback);
-    setResetting(true);
-    try {
-      await resetAllSavedChecklists();
-      setResetDone(true);
-      setTimeout(() => setResetDone(false), 2800);
-    } finally {
-      setResetting(false);
-    }
   };
 
   const handleAddTrackerItem = (e: React.FormEvent) => {
@@ -266,16 +247,16 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           data-testid="app-preferences-card"
           className="rr-glass-card md:col-span-6 rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3 flex flex-col justify-between gap-2.5 shadow-xl"
         >
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2.5">
+            <NavAndSupportEmblem3D emblemId="support-prefs" size="sm" />
             <div>
               <h2 className="font-display text-[15px] font-bold text-white leading-snug">
                 {lang === 'hi' ? 'ऐप प्राथमिकताएं व सुगमता' : 'App Preferences & Accessibility'}
               </h2>
               <p className="text-[11px] text-slate-300">
                 {lang === 'hi'
-                  ? 'टच फ़ीडबैक, बड़ा टेक्स्ट और चेकलिस्ट रीसेट नियंत्रित करें'
-                  : 'Customize touch feedback, elder-friendly text, and saved checklists'}
+                  ? 'टच फ़ीडबैक, बड़ा टेक्स्ट और आधिकारिक अपडेट नियंत्रित करें'
+                  : 'Customize touch feedback, elder-friendly text, and official updates'}
               </p>
             </div>
           </div>
@@ -283,8 +264,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           <div className="space-y-2">
             {/* Haptic Touch Feedback Toggle */}
             <div className="rounded-xl bg-black/30 border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Vibrate className="w-4 h-4 text-purple-300 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <NavAndSupportEmblem3D emblemId="support-haptic" size="xs" />
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-white leading-tight">
                     {lang === 'hi' ? 'हैप्टिक टच फ़ीडबैक' : 'Haptic Touch Feedback'}
@@ -317,8 +298,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
 
             {/* Senior Citizen Large Text Mode Toggle */}
             <div className="rounded-xl bg-black/30 border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Type className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <NavAndSupportEmblem3D emblemId="support-senior" size="xs" />
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-white leading-tight">
                     {lang === 'hi' ? 'वरिष्ठ नागरिक बड़ा टेक्स्ट मोड' : 'Senior Citizen Large Text Mode'}
@@ -351,10 +332,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
 
             {/* Official Scheme Updates — Direct WhatsApp Channel */}
             <div className="rounded-xl bg-black/30 border border-emerald-400/25 p-2.5 space-y-2.5">
-              <div className="flex items-start gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0 mt-0.5">
-                  <MessageCircle className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
-                </div>
+              <div className="flex items-start gap-2.5 min-w-0">
+                <NavAndSupportEmblem3D emblemId="support-whatsapp" size="xs" className="mt-0.5" />
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-white leading-tight">
                     {lang === 'hi' ? 'आधिकारिक योजना अपडेट' : 'Official Scheme Updates'}
@@ -383,29 +362,6 @@ export const SupportTab: React.FC<SupportTabProps> = ({
               </a>
             </div>
           </div>
-
-          {/* 1-Tap Reset Saved Checklists */}
-          <button
-            type="button"
-            onClick={handleResetChecklists}
-            disabled={resetting}
-            data-testid="reset-checklists-btn"
-            className={`rr-btn-glass w-full h-[38px] px-3 rounded-xl text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 ${
-              resetDone ? 'text-emerald-200' : 'text-slate-100'
-            }`}
-          >
-            {resetDone ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
-                <span>{lang === 'hi' ? 'चेकलिस्ट साफ़ हो गई!' : 'Checklists cleared!'}</span>
-              </>
-            ) : (
-              <>
-                <RotateCcw className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                <span>{lang === 'hi' ? 'सेव की गई चेकलिस्ट रीसेट करें' : 'Reset Saved Checklists'}</span>
-              </>
-            )}
-          </button>
         </section>
 
         {/* Card 2: My Application & ID Tracker (Saved Offline) */}
@@ -414,8 +370,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           className="rr-glass-card md:col-span-6 rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3 flex flex-col justify-between gap-2.5 shadow-xl"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <BookmarkCheck className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5">
+              <NavAndSupportEmblem3D emblemId="support-tracker" size="sm" />
               <div>
                 <h2 className="font-display text-[15px] font-bold text-white leading-snug">
                   {lang === 'hi'
@@ -665,24 +621,27 @@ export const SupportTab: React.FC<SupportTabProps> = ({
 
         {/* Actions, Direct Contact & Legal Card */}
         <section className="rr-glass-card md:col-span-5 rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3 flex flex-col justify-between gap-2.5 shadow-xl">
-          <div>
-            <p className="text-[11px] font-medium text-amber-300">
-              {UI_COPY.supportTitle[lang]}
-            </p>
-            <h2 className="font-display text-[15px] font-bold text-white mt-0.5 leading-snug">
-              {lang === 'hi' ? 'संपर्क, शेयर व कानूनी जानकारी' : 'Direct Support & Legal'}
-            </h2>
-            <p className="text-[12px] text-slate-300 mt-0.5 leading-relaxed">
-              {lang === 'hi'
-                ? 'सुझाव, बग रिपोर्ट या फॉर्म सहायता के लिए सीधे हमारे आधिकारिक ईमेल पर लिखें।'
-                : 'Reach out directly for feedback, portal updates, or citizen form assistance.'}
-            </p>
+          <div className="flex items-start gap-2.5">
+            <NavAndSupportEmblem3D emblemId="support-desk" size="sm" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-amber-300">
+                RR Tech Labs • 24/7 Support
+              </p>
+              <h2 className="font-display text-[15px] font-bold rr-gradient-text mt-0.5 leading-snug">
+                {lang === 'hi' ? 'प्रत्यक्ष सहायता व टिकट डेस्क' : 'Direct Support & Legal'}
+              </h2>
+              <p className="text-[12px] text-slate-300 mt-0.5 leading-relaxed">
+                {lang === 'hi'
+                  ? 'सुझाव, बग रिपोर्ट या फॉर्म सहायता के लिए सीधे हमारे आधिकारिक ईमेल पर लिखें।'
+                  : 'Reach out directly for feedback, portal updates, or citizen form assistance.'}
+              </p>
+            </div>
           </div>
 
           {/* Email Row with 1-Click Copy */}
-          <div className="rounded-xl bg-black/35 border border-white/12 p-2 flex items-center justify-between gap-2">
-            <div className="min-w-0 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+          <div className="rounded-xl bg-black/45 border border-white/12 p-2 flex items-center justify-between gap-2">
+            <div className="min-w-0 flex items-center gap-2">
+              <NavAndSupportEmblem3D emblemId="support-desk" size="xs" />
               <span className="text-[11px] sm:text-[12px] font-medium text-white break-all sm:truncate">
                 {SUPPORT_EMAIL}
               </span>
@@ -705,6 +664,36 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                 </>
               )}
             </button>
+          </div>
+
+          {/* Instant Ticket Desk Row */}
+          <div
+            data-testid="instant-ticket-desk-row"
+            className="rounded-xl bg-black/45 border border-white/12 p-2.5 space-y-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <NavAndSupportEmblem3D emblemId="support-ticket" size="xs" />
+                <div className="min-w-0">
+                  <p className="text-[12px] font-bold text-white leading-tight truncate">
+                    {lang === 'hi' ? 'इंस्टेंट टिकट डेस्क' : 'Instant Ticket Desk'}
+                  </p>
+                  <p className="text-[10px] text-slate-300 leading-tight mt-0.5">
+                    {lang === 'hi'
+                      ? 'तुरंत ईमेल टिकट या चैनल सहायता खोलें'
+                      : 'Launch direct email ticket or live update channel'}
+                  </p>
+                </div>
+              </div>
+              <a
+                href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[RR Digital Seva] Priority Ticket')}`}
+                data-testid="instant-ticket-mailto-btn"
+                className="rr-btn-primary rr-btn-primary-amber h-[32px] px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
+              >
+                <Mail className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'टिकट भेजें' : 'Open Ticket'}</span>
+              </a>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -753,13 +742,16 @@ export const SupportTab: React.FC<SupportTabProps> = ({
         className="rr-glass-card rounded-2xl backdrop-blur-xl bg-black/80 border border-white/15 p-3.5 space-y-3 shadow-xl"
       >
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-medium text-amber-300">
-              {lang === 'hi' ? 'आधिकारिक सोशल मीडिया' : 'Official Social Networks'}
-            </p>
-            <h2 className="font-display text-[15px] font-bold rr-gradient-text leading-snug">
-              {lang === 'hi' ? 'ऑफिशियल सोशल चैनल्स' : 'Official Social Channels'}
-            </h2>
+          <div className="flex items-center gap-2.5">
+            <NavAndSupportEmblem3D emblemId="support-social" size="sm" />
+            <div>
+              <p className="text-[11px] font-medium text-amber-300">
+                {lang === 'hi' ? 'आधिकारिक सोशल मीडिया' : 'Official Social Networks'}
+              </p>
+              <h2 className="font-display text-[15px] font-bold rr-gradient-text leading-snug">
+                {lang === 'hi' ? 'ऑफिशियल सोशल चैनल्स' : 'Official Social Channels'}
+              </h2>
+            </div>
           </div>
           <span className="px-2 py-0.5 rounded-md bg-pink-500/20 border border-pink-400/35 text-[10px] font-semibold text-pink-200">
             Verified ↗
@@ -853,13 +845,16 @@ export const SupportTab: React.FC<SupportTabProps> = ({
         className="rr-glass-card rounded-2xl backdrop-blur-xl bg-black/80 border border-white/15 p-3.5 space-y-3 shadow-xl"
       >
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-medium text-amber-300">
-              {lang === 'hi' ? 'आरआर टेक लैब्स सूट' : 'RR Tech Labs Suite'}
-            </p>
-            <h2 className="font-display text-[15px] font-bold rr-gradient-text leading-snug">
-              {lang === 'hi' ? 'हमारे इकोसिस्टम लाइव ऐप्स' : 'Our Ecosystem Live Apps'}
-            </h2>
+          <div className="flex items-center gap-2.5">
+            <NavAndSupportEmblem3D emblemId="support-ecosystem" size="sm" />
+            <div>
+              <p className="text-[11px] font-medium text-amber-300">
+                {lang === 'hi' ? 'आरआर टेक लैब्स सूट' : 'RR Tech Labs Suite'}
+              </p>
+              <h2 className="font-display text-[15px] font-bold rr-gradient-text leading-snug">
+                {lang === 'hi' ? 'हमारे इकोसिस्टम लाइव ऐप्स' : 'Our Ecosystem Live Apps'}
+              </h2>
+            </div>
           </div>
           <span
             data-testid="ecosystem-live-badge"

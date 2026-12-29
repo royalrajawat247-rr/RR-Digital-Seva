@@ -30,29 +30,6 @@ export const CATEGORY_TABS: Array<{ id: SchemeCategory; label: BilingualText }> 
   { id: 'jobs', label: { en: 'Jobs', hi: 'भर्ती व जॉब्स' } },
 ];
 
-export const UP_MANDATORY_DOCUMENTS: Array<{ id: string; label: BilingualText; hint: BilingualText }> = [
-  {
-    id: 'aadhaar',
-    label: { en: 'Aadhaar Card', hi: 'आधार कार्ड' },
-    hint: { en: 'Linked with active mobile number', hi: 'सक्रिय मोबाइल नंबर से लिंक' },
-  },
-  {
-    id: 'voter',
-    label: { en: 'Voter ID (EPIC)', hi: 'वोटर आईडी कार्ड' },
-    hint: { en: 'UP electoral roll verification', hi: 'यूपी मतदाता पहचान प्रमाण' },
-  },
-  {
-    id: 'bank',
-    label: { en: 'Bank Passbook', hi: 'बैंक पासबुक' },
-    hint: { en: 'DBT / Aadhaar-seeded account', hi: 'डीबीटी / आधार लिंक खाता' },
-  },
-  {
-    id: 'family',
-    label: { en: 'UP Family ID / Ration Card', hi: 'यूपी फैमिली आईडी / राशन कार्ड' },
-    hint: { en: '12-digit Ek Parivar Ek Pahchan', hi: '12-अंकीय एक परिवार एक पहचान' },
-  },
-];
-
 export const SCHEMES: SchemeItem[] = [
   {
     id: 'pm-surya-ghar-mudra',

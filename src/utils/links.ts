@@ -21,13 +21,13 @@ export const RR_LOCAL_STORAGE_KEYS = [
   'rr_lang_v1',
   'rr_theme_v1',
   'rr_yojana_directory_cache_v1',
-  'rr_up_docs_v1',
   'rr_app_preferences_v1',
   'rr_application_tracker_v1',
   'rr_form_orders_ledger_v1',
   'rr_quiz_result_v1',
   'rr_quiz_input_v1',
   'rr_quiz_filter_active_v1',
+  'rr_yojana_bookmarks_v1',
 ] as const;
 
 export function clearRRLocalStorage(storage?: Pick<Storage, 'removeItem'>): number {

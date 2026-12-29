@@ -97,7 +97,7 @@ export default function App() {
         direction: nextIdx >= prevIdx ? 1 : -1,
       };
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleRequestFormHelp = (schemeTitle: string) => {
@@ -131,7 +131,7 @@ export default function App() {
 
         <LiveTicker lang={lang} />
 
-        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 pb-20 overflow-x-hidden">
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 pb-24 overflow-x-hidden">
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <motion.div
               key={activeTab}

@@ -6,11 +6,6 @@ import {
   TrackerStatus,
   WhatsAppReceiptStatus,
 } from '../types';
-import {
-  OFFLINE_CHECKLIST_KEY,
-  persistOfflineCache,
-} from './offlineCache';
-import { SCHEMES } from '../data/schemes';
 
 export const PREFERENCES_KEY = 'rr_app_preferences_v1';
 export const APP_TRACKER_KEY = 'rr_application_tracker_v1';
@@ -59,23 +54,6 @@ export function triggerHaptic(enabled: boolean, durationMs = 14): void {
     } catch {
       // Vibration unsupported or blocked
     }
-  }
-}
-
-export async function resetAllSavedChecklists(): Promise<void> {
-  if (typeof localStorage !== 'undefined') {
-    try {
-      localStorage.setItem(OFFLINE_CHECKLIST_KEY, JSON.stringify({}));
-    } catch {
-      // Ignore storage error
-    }
-  }
-  await persistOfflineCache({
-    schemes: SCHEMES,
-    checkedDocs: {},
-  });
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event('rr-checklists-reset'));
   }
 }
 
