@@ -8,7 +8,6 @@ import {
   WhatsAppReceiptStatus,
 } from '../types';
 import {
-  DEFAULT_ELIGIBILITY,
   OFFLINE_CHECKLIST_KEY,
   persistOfflineCache,
 } from './offlineCache';
@@ -69,8 +68,8 @@ export function buildSampleDeadlineAlert(
     ? '🔔 [दैनिक अलर्ट] आगामी सरकारी योजना डेडलाइन'
     : '🔔 [Daily Alert] Upcoming Sarkari Yojana Deadline';
   const schemeName = isHi
-    ? 'मुख्यमंत्री कमल योजना (UP) व UPSSSC OTR'
-    : 'CM Kamal Yojana (UP) & UPSSSC OTR';
+    ? 'UP ई-डिस्ट्रिक्ट प्रमाण पत्र व UPSSSC OTR'
+    : 'UP e-District Certificates & UPSSSC OTR';
   const daysRemaining = 3;
 
   const messageText = isHi
@@ -122,7 +121,6 @@ export async function resetAllSavedChecklists(): Promise<void> {
   await persistOfflineCache({
     schemes: SCHEMES,
     checkedDocs: {},
-    eligibility: DEFAULT_ELIGIBILITY,
   });
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event('rr-checklists-reset'));

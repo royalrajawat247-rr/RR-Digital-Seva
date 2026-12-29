@@ -6,6 +6,7 @@ import { FreeTools } from './components/FreeTools';
 import { LiveBackground } from './components/LiveBackground';
 import { LiveTicker } from './components/LiveTicker';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { SplashScreen } from './components/SplashScreen';
 import { SupportTab } from './components/SupportTab';
 import { TopHeader } from './components/TopHeader';
 import { YojanaHub } from './components/YojanaHub';
@@ -37,9 +38,9 @@ export default function App() {
     try {
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === 'cosmic' || saved === 'leaves' || saved === 'amoled') return saved;
-      return 'cosmic';
+      return 'amoled';
     } catch {
-      return 'cosmic';
+      return 'amoled';
     }
   });
 
@@ -50,6 +51,7 @@ export default function App() {
     direction: number;
   }>({ activeTab: 'yojana', direction: 1 });
   const [formHint, setFormHint] = useState<string | undefined>(undefined);
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
     try {
@@ -109,8 +111,12 @@ export default function App() {
   return (
     <div
       data-testid="app-shell"
-      className="min-h-dvh w-full flex flex-col relative overflow-x-hidden text-slate-100"
+      className="min-h-dvh w-full flex flex-col relative overflow-x-hidden bg-black text-slate-100"
     >
+      <AnimatePresence>
+        {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
+      </AnimatePresence>
+
       <LiveBackground theme={theme} />
 
       <TopHeader

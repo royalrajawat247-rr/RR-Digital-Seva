@@ -105,7 +105,7 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
   return (
     <section
       data-testid="ai-eligibility-quiz-widget"
-      className="rounded-2xl backdrop-blur-xl bg-gradient-to-br from-purple-950/40 via-black/50 to-amber-950/30 border border-amber-300/35 p-3 shadow-2xl relative overflow-hidden transition-all"
+      className="rr-glass-card rounded-2xl backdrop-blur-xl bg-gradient-to-br from-purple-950/40 via-black/50 to-amber-950/30 border border-amber-300/35 p-3 shadow-2xl relative overflow-hidden"
     >
       {/* Background ambient glow */}
       <div

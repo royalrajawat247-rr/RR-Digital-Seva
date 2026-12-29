@@ -75,30 +75,6 @@ export function evaluateSchemeEligibility(
     let status: SchemeMatchResult['eligibilityStatus'] = 'recommended';
 
     switch (scheme.id) {
-      case 'cm-kamal-yojana':
-        if (isUP) {
-          score += 25;
-          if (isBPLorEWS) {
-            score += 20;
-            reasonEn = 'Qualifies for UP citizen priority support with household income under ₹2.5L.';
-            reasonHi = 'यूपी निवासी एवं ₹2.5 लाख से कम पारिवारिक आय पर प्राथमिकता सहायता हेतु पात्र।';
-            status = 'eligible';
-          } else {
-            score += 10;
-            reasonEn = 'Eligible for UP state citizen digital empowerment and citizen guidance.';
-            reasonHi = 'उत्तर प्रदेश नागरिक डिजिटल सशक्तिकरण व मार्गदर्शन के लिए पात्र।';
-            status = 'conditionally_eligible';
-          }
-        } else {
-          score -= 30;
-          reasonEn = 'Requires Uttar Pradesh domicile proof (Aadhaar/Family ID).';
-          reasonHi = 'इसके लिए उत्तर प्रदेश का निवास प्रमाण पत्र (आधार/फैमिली आईडी) आवश्यक है।';
-          status = 'conditionally_eligible';
-        }
-        benefitEn = 'Direct portal access, document pre-validation, and state welfare assistance.';
-        benefitHi = 'सीधा पोर्टल लिंक, दस्तावेज़ जांच और राज्य नागरिक कल्याण मार्गदर्शन।';
-        break;
-
       case 'pm-surya-ghar-mudra':
         score += 20;
         if (input.occupation === 'business' || input.occupation === 'worker') {

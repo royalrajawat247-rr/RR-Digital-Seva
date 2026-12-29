@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCHEMES } from '../data/schemes';
+import fs from 'node:fs';
+import path from 'node:path';
+import { FORM_SERVICE_OPTIONS, FREE_TOOLS, SCHEMES, UI_COPY } from '../data/schemes';
+import { APP_URLS, clearRRLocalStorage, RR_LOCAL_STORAGE_KEYS, SOCIAL_URLS } from './links';
 import {
   addTrackerEntry,
   appendFormOrderLedger,
@@ -28,13 +31,11 @@ import {
   buildAssistanceWhatsAppOrderUrl,
   buildWhatsAppShareUrl,
   cycleTheme,
-  evaluateKamalEligibility,
   filterSchemes,
   formatDocsForWhatsApp,
   validateFormAssist,
 } from './logic';
 import {
-  DEFAULT_ELIGIBILITY,
   loadLocalStorageSnapshot,
   normalizeCachedSchemes,
   persistOfflineCache,
@@ -47,35 +48,19 @@ test('cycleTheme rotates smoothly through cosmic -> leaves -> amoled -> cosmic',
   assert.equal(cycleTheme('amoled'), 'cosmic');
 });
 
-test('filterSchemes filters by category and bilingual search query', () => {
-  const upResults = filterSchemes(SCHEMES, 'up', '');
-  assert.equal(upResults.length, 2);
-  assert.ok(upResults.some((s) => s.id === 'cm-kamal-yojana'));
+test('PM Surya Ghar & Mudra Loan is promoted to top under All and UP Schemes keeps only active UP items', () => {
+  assert.equal(SCHEMES[0].id, 'pm-surya-ghar-mudra');
 
-  const kamalEn = filterSchemes(SCHEMES, 'all', 'Kamal');
-  assert.equal(kamalEn.length, 1);
-  assert.equal(kamalEn[0].id, 'cm-kamal-yojana');
+  const allResults = filterSchemes(SCHEMES, 'all', '');
+  assert.equal(allResults[0].id, 'pm-surya-ghar-mudra');
+
+  const upResults = filterSchemes(SCHEMES, 'up', '');
+  assert.equal(upResults.length, 1);
+  assert.equal(upResults[0].id, 'up-edistrict-family-id');
 
   const hindiQuery = filterSchemes(SCHEMES, 'all', 'आधार');
   assert.equal(hindiQuery.length, 1);
   assert.equal(hindiQuery[0].id, 'aadhaar-pan-voter-hub');
-});
-
-test('evaluateKamalEligibility validates all three eligibility conditions', () => {
-  const pass = evaluateKamalEligibility({
-    isUPResident: true,
-    age18Plus: true,
-    annualIncomeWithinLimit: true,
-  });
-  assert.equal(pass.eligible, true);
-
-  const fail = evaluateKamalEligibility({
-    isUPResident: false,
-    age18Plus: true,
-    annualIncomeWithinLimit: true,
-  });
-  assert.equal(fail.eligible, false);
-  assert.match(fail.detail.en, /Uttar Pradesh residency/);
 });
 
 test('validateFormAssist catches invalid inputs in both English and Hindi and accepts valid submissions', () => {
@@ -89,14 +74,14 @@ test('validateFormAssist catches invalid inputs in both English and Hindi and ac
   assert.ok(enErrors.email);
 
   const hiErrors = validateFormAssist(
-    { serviceId: 'cm-kamal', fullName: 'Aarav', whatsapp: '1234567890', email: 'a@b.com', notes: '' },
+    { serviceId: 'surya-mudra', fullName: 'Aarav', whatsapp: '1234567890', email: 'a@b.com', notes: '' },
     'hi'
   );
   assert.ok(hiErrors.whatsapp?.includes('10 अंकों'));
 
   const ok = validateFormAssist(
     {
-      serviceId: 'cm-kamal',
+      serviceId: 'surya-mudra',
       fullName: 'Aarav Sharma',
       whatsapp: '98765 43210',
       email: 'aarav@example.com',
@@ -110,13 +95,13 @@ test('validateFormAssist catches invalid inputs in both English and Hindi and ac
 test('buildAssistanceMailto, buildAssistanceWhatsAppOrderUrl, and buildWhatsAppShareUrl format proper URIs', () => {
   const mailto = buildAssistanceMailto(
     {
-      serviceId: 'cm-kamal',
+      serviceId: 'surya-mudra',
       fullName: 'Aarav Sharma',
       whatsapp: '9876543210',
       email: 'aarav@example.com',
       notes: 'Check docs',
     },
-    'CM Kamal Yojana (UP) Guidance',
+    'PM Surya Ghar / Mudra Loan Application',
     '₹49'
   );
   assert.ok(mailto.startsWith('mailto:royalrajawat247@gmail.com?subject='));
@@ -126,13 +111,13 @@ test('buildAssistanceMailto, buildAssistanceWhatsAppOrderUrl, and buildWhatsAppS
 
   const orderWa = buildAssistanceWhatsAppOrderUrl(
     {
-      serviceId: 'cm-kamal',
+      serviceId: 'surya-mudra',
       fullName: 'Aarav Sharma',
       whatsapp: '9876543210',
       email: 'aarav@example.com',
       notes: 'Check docs',
     },
-    'CM Kamal Yojana (UP) Guidance',
+    'PM Surya Ghar / Mudra Loan Application',
     'en',
     '₹49'
   );
@@ -148,27 +133,42 @@ test('buildAssistanceMailto, buildAssistanceWhatsAppOrderUrl, and buildWhatsAppS
 test('offline cache loads defaults safely and persists state cleanly', async () => {
   const snap = loadLocalStorageSnapshot();
   assert.equal(snap.schemes.length, SCHEMES.length);
-  assert.deepEqual(snap.eligibility, DEFAULT_ELIGIBILITY);
+  assert.equal(snap.schemes[0].id, 'pm-surya-ghar-mudra');
 
   const cachedAt = await persistOfflineCache({
     schemes: SCHEMES,
     checkedDocs: { aadhaar: true, voter: true },
-    eligibility: DEFAULT_ELIGIBILITY,
   });
   assert.ok(typeof cachedAt === 'number' && cachedAt > 0);
 });
 
-test('normalizeCachedSchemes backfills missing requiredDocs and canonical links for legacy cache items', () => {
-  const legacySchemes = SCHEMES.map((s) => {
-    const { requiredDocs: _omitted, ...rest } = s;
-    return {
-      ...rest,
-      links: [{ label: { en: 'Old Link', hi: 'पुराना लिंक' }, url: 'https://legacy.example.com' }],
-    };
-  });
+test('normalizeCachedSchemes strips removed legacy schemes and keeps active catalog order', () => {
+  const legacySchemes = [
+    {
+      id: 'removed-legacy-welfare',
+      category: 'up' as const,
+      categoryLabel: { en: 'Old', hi: 'पुराना' },
+      title: { en: 'Legacy Removed', hi: 'हटाया गया' },
+      subtitle: { en: '', hi: '' },
+      benefitSummary: { en: '', hi: '' },
+      steps: { en: [], hi: [] },
+      requiredDocs: { en: [], hi: [] },
+      links: [],
+      keywords: [],
+    },
+    ...SCHEMES.slice().reverse().map((s) => {
+      const { requiredDocs: _omitted, ...rest } = s;
+      return {
+        ...rest,
+        links: [{ label: { en: 'Old Link', hi: 'पुराना लिंक' }, url: 'https://legacy.example.com' }],
+      };
+    }),
+  ];
 
   const normalized = normalizeCachedSchemes(legacySchemes);
   assert.equal(normalized.length, SCHEMES.length);
+  assert.equal(normalized[0].id, 'pm-surya-ghar-mudra');
+  assert.ok(!normalized.some((s) => s.id === 'removed-legacy-welfare'));
   for (let i = 0; i < normalized.length; i++) {
     assert.ok(Array.isArray(normalized[i].requiredDocs.en));
     assert.ok(normalized[i].requiredDocs.en.length > 0);
@@ -185,13 +185,13 @@ test('Web Share payload builders produce complete bilingual payloads', () => {
 
   const reqPayload = buildAssistanceSharePayload(
     {
-      serviceId: 'cm-kamal',
+      serviceId: 'surya-mudra',
       fullName: 'Priya Verma',
       whatsapp: '9876543210',
       email: 'priya@example.com',
       notes: 'Lucknow',
     },
-    'CM Kamal Yojana (UP) Guidance',
+    'PM Surya Ghar / Mudra Loan Application',
     'hi'
   );
   assert.ok(reqPayload.text.includes('Priya Verma'));
@@ -200,20 +200,20 @@ test('Web Share payload builders produce complete bilingual payloads', () => {
 
 test('formatDocsForWhatsApp formats numbered checklist with portal link', () => {
   const formatted = formatDocsForWhatsApp(
-    'CM Kamal Yojana (UP)',
-    ['Aadhaar Card', 'Voter ID'],
-    'https://up.gov.in',
+    'PM Surya Ghar & Mudra Loan',
+    ['Aadhaar Card', 'Electricity Bill'],
+    'https://pmsuryaghar.gov.in/',
     'en'
   );
   assert.ok(formatted.includes('1. Aadhaar Card'));
-  assert.ok(formatted.includes('2. Voter ID'));
-  assert.ok(formatted.includes('https://up.gov.in'));
+  assert.ok(formatted.includes('2. Electricity Bill'));
+  assert.ok(formatted.includes('https://pmsuryaghar.gov.in/'));
 });
 
 test('citizenHubStorage manages preferences defaults, application tracker, and form orders ledger', () => {
   assert.deepEqual(loadPreferences(), DEFAULT_PREFERENCES);
 
-  let tracker = addTrackerEntry([], 'CM Kamal Yojana', 'UP-2026-8812');
+  let tracker = addTrackerEntry([], 'UP e-District', 'UP-2026-8812');
   assert.equal(tracker.length, 1);
   assert.equal(tracker[0].status, 'submitted');
   assert.equal(tracker[0].referenceNo, 'UP-2026-8812');
@@ -227,8 +227,8 @@ test('citizenHubStorage manages preferences defaults, application tracker, and f
   assert.equal(tracker.length, 0);
 
   let ledger = appendFormOrderLedger([], {
-    serviceId: 'cm-kamal',
-    serviceLabel: 'CM Kamal Yojana (UP) Guidance',
+    serviceId: 'surya-mudra',
+    serviceLabel: 'PM Surya Ghar / Mudra Loan Application',
     serviceFee: '₹49',
     fullName: 'Rohan Kumar',
     whatsapp: '9876543210',
@@ -252,7 +252,7 @@ test('citizenHubStorage manages preferences defaults, application tracker, and f
 test('receipt generator formats bilingual text slip and HTML-escaped printable document', () => {
   const sampleItem = {
     id: 'trk-1734250000-ab12cd',
-    label: 'CM Kamal <Yojana>',
+    label: 'UP e-District <Cert>',
     referenceNo: 'UP-2026-8812',
     status: 'approved' as const,
     savedAt: 1734250000000,
@@ -269,13 +269,12 @@ test('receipt generator formats bilingual text slip and HTML-escaped printable d
   assert.ok(hiSlip.includes('स्वीकृत'));
 
   const html = buildPrintableReceiptHtml(sampleItem, 'en');
-  assert.ok(html.includes('CM Kamal &lt;Yojana&gt;'));
-  assert.ok(!html.includes('CM Kamal <Yojana>'));
+  assert.ok(html.includes('UP e-District &lt;Cert&gt;'));
+  assert.ok(!html.includes('UP e-District <Cert>'));
   assert.ok(html.includes('UP-2026-8812'));
 });
 
 test('evaluateSchemeEligibility matches citizens accurately based on age, income, and occupation', () => {
-  // Test 1: UP Farmer with income under 1L
   const farmerResult = evaluateSchemeEligibility({
     ageRange: '41-59',
     incomeRange: 'under_1l',
@@ -287,7 +286,6 @@ test('evaluateSchemeEligibility matches citizens accurately based on age, income
   assert.ok(farmerResult.aiAdvice.en.includes('Uttar Pradesh'));
   assert.ok(farmerResult.estimatedAnnualBenefit.en.includes('5,06,000'));
 
-  // Test 2: UP Student (Youth 18-25)
   const studentResult = evaluateSchemeEligibility({
     ageRange: '18-25',
     incomeRange: '1l_2.5l',
@@ -296,9 +294,8 @@ test('evaluateSchemeEligibility matches citizens accurately based on age, income
   });
   const topIds = studentResult.topMatches.map((m) => m.schemeId);
   assert.ok(topIds.includes('sarkari-jobs-admit'));
-  assert.ok(topIds.includes('cm-kamal-yojana'));
+  assert.ok(topIds.includes('up-edistrict-family-id'));
 
-  // Test 3: Small business owner looking for credit
   const businessResult = evaluateSchemeEligibility({
     ageRange: '26-40',
     incomeRange: '2.5l_5l',
@@ -309,27 +306,25 @@ test('evaluateSchemeEligibility matches citizens accurately based on age, income
   assert.equal(businessResult.topMatches[0].schemeId, 'pm-surya-ghar-mudra');
   assert.ok(businessResult.topMatches[0].highlightReason.en.includes('Mudra'));
 
-  // Test 4: Other state resident (Non-UP)
   const otherStateResult = evaluateSchemeEligibility({
     ageRange: '26-40',
     incomeRange: 'under_1l',
     occupation: 'worker',
     stateResidency: 'other',
   });
-  // Central schemes should rank higher than UP-specific schemes
-  assert.notEqual(otherStateResult.topMatches[0].schemeId, 'cm-kamal-yojana');
+  assert.notEqual(otherStateResult.topMatches[0].schemeId, 'up-edistrict-family-id');
   assert.ok(otherStateResult.aiAdvice.en.includes('Central Government schemes'));
 });
 
 test('buildSampleDeadlineAlert formats simulated WhatsApp and SMS deadline notices', () => {
   const waAlert = buildSampleDeadlineAlert('whatsapp', 'en');
   assert.ok(waAlert.directUrl.startsWith('https://wa.me/?text='));
-  assert.ok(waAlert.messageText.includes('CM Kamal Yojana'));
+  assert.ok(waAlert.messageText.includes('UP e-District'));
   assert.ok(waAlert.messageText.includes('days remaining'));
 
   const smsAlert = buildSampleDeadlineAlert('sms', 'hi');
   assert.ok(smsAlert.directUrl.startsWith('sms:?body='));
-  assert.ok(smsAlert.messageText.includes('मुख्यमंत्री कमल योजना'));
+  assert.ok(smsAlert.messageText.includes('UP ई-डिस्ट्रिक्ट'));
   assert.ok(smsAlert.messageText.includes('दैनिक योजना डेडलाइन अलर्ट'));
 });
 
@@ -350,7 +345,6 @@ test('filterSchemes applies quizFilter cleanly alongside category and search que
     stateResidency: 'up',
   });
   assert.ok(!seniorHighIncome.some((s) => s.id === 'sarkari-jobs-admit'));
-  assert.ok(!seniorHighIncome.some((s) => s.id === 'cm-kamal-yojana'));
   assert.ok(seniorHighIncome.some((s) => s.id === 'ayushman-pm-kisan'));
 
   const combinedWithCategory = filterSchemes(SCHEMES, 'central', 'Solar', {
@@ -370,6 +364,42 @@ test('quiz input and filter state loaders fall back safely when localStorage is 
   saveQuizFilterActive(null);
 });
 
+test('enforces clean scheme catalog, 6/6 apps, updated social URLs, and clearRRLocalStorage', () => {
+  const bannedPattern = new RegExp(['ka', 'mal'].join('') + '|' + ['cm-', 'ka', 'mal'].join('') + '|' + ['up-citizen', 'welfare'].join('-'), 'i');
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (/\.(ts|tsx|js|jsx|html|css|json)$/.test(entry.name)) out.push(full);
+    }
+    return out;
+  };
+  for (const file of walk('src')) {
+    const content = fs.readFileSync(file, 'utf8');
+    assert.ok(!bannedPattern.test(content), `Unexpected legacy reference in ${file}`);
+  }
 
+  assert.equal(FORM_SERVICE_OPTIONS[0].id, 'surya-mudra');
+  assert.equal(UI_COPY.nav.tools.en, 'My Apps');
+  assert.equal(UI_COPY.toolsTitle.en, 'RR Tech Labs Apps');
 
+  assert.equal(FREE_TOOLS.length, 6);
+  assert.ok(FREE_TOOLS.every((tool) => tool.url.startsWith('https://') && tool.url.includes('.web.app/')));
+  assert.equal(FREE_TOOLS.find((t) => t.id === 'stylish-fonts')?.url, APP_URLS['stylish-fonts']);
+  assert.equal(FREE_TOOLS.find((t) => t.id === 'billbook-gst')?.url, APP_URLS['billbook-gst']);
 
+  assert.ok(SOCIAL_URLS.instagram.includes('rrtech_labs_official?fqnt=M2Roa2lvM2JwbW0x'));
+  assert.ok(SOCIAL_URLS.telegram.includes('t.me/rrtechlabs_official'));
+  assert.ok(SOCIAL_URLS.whatsappChannel.includes('whatsapp.com/channel/0029VbAJ6Hf7j6gE2eUF6a2Z'));
+
+  const removed: string[] = [];
+  const fakeStorage = {
+    removeItem(k: string) {
+      removed.push(k);
+    },
+  };
+  const count = clearRRLocalStorage(fakeStorage);
+  assert.equal(count, RR_LOCAL_STORAGE_KEYS.length);
+  assert.equal(removed.length, RR_LOCAL_STORAGE_KEYS.length);
+});

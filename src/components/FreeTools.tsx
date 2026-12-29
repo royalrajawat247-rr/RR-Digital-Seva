@@ -7,19 +7,14 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ExternalLink, FileText, LockKeyhole, Sparkles } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { FREE_TOOLS, UI_COPY } from '../data/schemes';
 import { FreeToolApp, Language } from '../types';
+import { AppLogo3D, AppLogoId } from './AppLogo3D';
 
 interface FreeToolsProps {
   lang: Language;
 }
-
-const TOOL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  purepdf: FileText,
-  'jobready-cv': Sparkles,
-  'royal-vault': LockKeyhole,
-};
 
 interface TiltToolCardProps {
   tool: FreeToolApp;
@@ -49,7 +44,7 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
   const rotateY = useTransform(springX, [-0.5, 0.5], [-7, 7]);
   const spotlightBackground = useMotionTemplate`radial-gradient(220px circle at ${glowX}% ${glowY}%, rgba(251, 191, 36, 0.16), transparent 72%)`;
 
-  const Icon = TOOL_ICONS[tool.id] || FileText;
+  const logoId = tool.id as AppLogoId;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (shouldReduceMotion || !cardRef.current) return;
@@ -78,7 +73,7 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onPointerCancel={handlePointerLeave}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 20, scale: 0.94 }}
+      initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       whileHover={
         shouldReduceMotion
@@ -94,10 +89,11 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
       whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
       transition={{
         type: 'spring',
-        stiffness: 320,
-        damping: 24,
-        mass: 0.9,
-        delay: shouldReduceMotion ? 0 : index * 0.08,
+        stiffness: 420,
+        damping: 30,
+        mass: 0.75,
+        opacity: { duration: 0.18, delay: shouldReduceMotion ? 0 : index * 0.025 },
+        delay: shouldReduceMotion ? 0 : index * 0.025,
       }}
       style={
         shouldReduceMotion
@@ -107,7 +103,7 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
               rotateY,
             }
       }
-      className={`relative overflow-hidden rounded-2xl backdrop-blur-xl bg-gradient-to-br ${tool.accentClass} border hover:border-amber-300/50 p-3 flex flex-col justify-between gap-2.5 shadow-lg transition-colors will-change-transform [transform-style:preserve-3d]`}
+      className={`rr-glass-glow relative overflow-hidden rounded-2xl backdrop-blur-xl bg-gradient-to-br ${tool.accentClass} border hover:border-amber-300/50 p-3 flex flex-col justify-between gap-2.5 shadow-lg transition-colors will-change-transform [transform-style:preserve-3d]`}
     >
       {!shouldReduceMotion && (
         <motion.div
@@ -120,28 +116,29 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
         />
       )}
 
-      <div className="relative z-10">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-slate-200/85">
+      <div className="relative z-10 flex items-start gap-3">
+        <AppLogo3D appId={logoId} size="md" />
+        <div className="min-w-0 flex-1">
+          <span className="text-[11px] font-medium text-cyan-200/90 block leading-tight">
             {tool.category[lang]}
           </span>
-          <div className="w-7 h-7 rounded-lg bg-black/35 border border-white/15 flex items-center justify-center text-amber-200 shrink-0">
-            <Icon className="w-3.5 h-3.5" />
-          </div>
+          <h2 className="font-display text-[15px] font-bold text-white mt-0.5 leading-snug">
+            {tool.name}
+          </h2>
+          <p className="text-[12px] text-slate-300 mt-1 leading-relaxed">
+            {tool.description[lang]}
+          </p>
         </div>
-        <h2 className="font-display text-[15px] font-bold text-white mt-1 leading-snug">
-          {tool.name}
-        </h2>
-        <p className="text-[12px] text-slate-200/90 mt-1 leading-relaxed">
-          {tool.description[lang]}
-        </p>
       </div>
 
       <a
         href={tool.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative z-10 w-full h-[38px] px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+        className="relative z-10 w-full h-[38px] px-3 rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
       >
         <span>{lang === 'hi' ? `${tool.name} खोलें` : `Launch ${tool.name}`}</span>
         <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -160,21 +157,29 @@ export const FreeTools: React.FC<FreeToolsProps> = ({ lang }) => {
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-        className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/12 p-3"
+        className="rr-glass-card rounded-2xl backdrop-blur-xl bg-black/80 border border-white/15 p-3.5 flex items-start justify-between gap-3"
       >
-        <p className="text-[11px] font-medium text-amber-300">
-          {lang === 'hi' ? 'RR Tech Labs वेब ऐप्स' : 'RR Tech Labs Suite'}
-        </p>
-        <h1 className="font-display text-[15px] font-bold text-white mt-0.5 leading-snug">
-          {UI_COPY.toolsTitle[lang]}
-        </h1>
-        <p className="text-[12px] text-slate-300 mt-0.5 leading-relaxed">
-          {UI_COPY.toolsSubtitle[lang]}
-        </p>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-amber-300">
+            {lang === 'hi' ? 'RR Tech Labs इकोसिस्टम' : 'RR Tech Labs Suite'}
+          </p>
+          <h1 className="font-display text-[17px] sm:text-[19px] font-extrabold rr-gradient-text mt-0.5 leading-snug">
+            {UI_COPY.toolsTitle[lang]}
+          </h1>
+          <p className="text-[12px] text-slate-300 mt-0.5 leading-relaxed">
+            {UI_COPY.toolsSubtitle[lang]}
+          </p>
+        </div>
+        <span
+          data-testid="my-apps-live-badge"
+          className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200 whitespace-nowrap shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+        >
+          6 / 6 Live
+        </span>
       </motion.section>
 
-      {/* 3 Live App Launch Cards First */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 [perspective:1000px]">
+      {/* 6 Live App Launch Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 [perspective:1000px]">
         {FREE_TOOLS.map((tool, index) => (
           <TiltToolCard
             key={tool.id}

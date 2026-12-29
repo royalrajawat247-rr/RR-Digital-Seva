@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
+  Check,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   Copy,
@@ -110,6 +112,28 @@ export const FormAssist: React.FC<FormAssistProps> = ({
   const [orderLedger, setOrderLedger] = useState<FormOrderLedgerEntry[]>(() =>
     loadFormOrderLedger()
   );
+  const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!serviceMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setServiceMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setServiceMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [serviceMenuOpen]);
 
   const selectedService =
     FORM_SERVICE_OPTIONS.find((s) => s.id === values.serviceId) ?? FORM_SERVICE_OPTIONS[0];
@@ -254,7 +278,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
       {/* 1. How It Works & Transparent Service Charges Card */}
       <section
         data-testid="how-it-works-pricing-card"
-        className="rounded-2xl backdrop-blur-xl bg-gradient-to-br from-white/[0.09] via-white/[0.06] to-amber-500/[0.07] border border-amber-300/25 p-3 shadow-xl space-y-2.5"
+        className="rr-glass-card rounded-2xl backdrop-blur-xl bg-gradient-to-br from-white/[0.09] via-white/[0.06] to-amber-500/[0.07] border border-amber-300/25 p-3 shadow-xl space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -333,7 +357,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
       </section>
 
       {/* Main Executive Order Form Card */}
-      <section className="rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3 shadow-xl">
+      <section className="rr-glass-card rounded-2xl backdrop-blur-xl bg-white/[0.08] border border-white/15 p-3 shadow-xl">
         <div className="mb-2.5">
           <p className="text-[11px] font-medium text-amber-300">
             {lang === 'hi' ? 'RR Tech Labs सहायता डेस्क' : 'RR Tech Labs Citizen Desk'}
@@ -347,9 +371,9 @@ export const FormAssist: React.FC<FormAssistProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
-          <div>
+          <div ref={dropdownRef} className="relative">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <label htmlFor="assist-service" className="block text-[11px] font-semibold text-slate-200">
+              <label id="assist-service-label" className="block text-[11px] font-semibold text-slate-200">
                 {lang === 'hi' ? 'सेवा चुनें *' : 'Choose Service *'}
               </label>
               <span
@@ -359,18 +383,68 @@ export const FormAssist: React.FC<FormAssistProps> = ({
                 {lang === 'hi' ? `सेवा शुल्क: ${selectedService.fee}` : `Service Fee: ${selectedService.fee}`}
               </span>
             </div>
-            <select
+            <button
               id="assist-service"
-              value={values.serviceId}
-              onChange={(e) => handleFieldChange('serviceId', e.target.value)}
-              className="w-full h-[38px] px-3 rounded-xl bg-slate-950/80 border border-white/15 text-[12px] text-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+              type="button"
+              data-testid="assist-service-trigger"
+              aria-haspopup="listbox"
+              aria-expanded={serviceMenuOpen}
+              aria-labelledby="assist-service-label assist-service"
+              onClick={() => setServiceMenuOpen((prev) => !prev)}
+              className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-black border border-white/20 hover:border-amber-300/45 text-[12px] text-slate-100 flex items-center justify-between gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400"
             >
-              {FORM_SERVICE_OPTIONS.map((option) => (
-                <option key={option.id} value={option.id} className="bg-slate-950 text-white">
-                  {option.label[lang]} — {option.fee}
-                </option>
-              ))}
-            </select>
+              <span className="truncate font-medium">
+                {selectedService.label[lang]} — {selectedService.fee}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 text-amber-300 shrink-0 transition-transform duration-200 ${
+                  serviceMenuOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {serviceMenuOpen && (
+              <ul
+                role="listbox"
+                data-testid="assist-service-listbox"
+                aria-labelledby="assist-service-label"
+                className="absolute z-40 mt-1.5 w-full rounded-xl bg-black/95 backdrop-blur-2xl border border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.95)] p-1.5 space-y-1 max-h-64 overflow-y-auto"
+              >
+                {FORM_SERVICE_OPTIONS.map((option) => {
+                  const isSelected = option.id === selectedService.id;
+                  return (
+                    <li key={option.id} role="option" aria-selected={isSelected}>
+                      <button
+                        type="button"
+                        data-testid={`assist-option-${option.id}`}
+                        onClick={() => {
+                          triggerHaptic(hapticEnabled);
+                          handleFieldChange('serviceId', option.id);
+                          setServiceMenuOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 rounded-lg text-left text-[12px] flex items-center justify-between gap-2 transition-colors ${
+                          isSelected
+                            ? 'bg-amber-400/20 border border-amber-300/45 text-amber-100 font-semibold'
+                            : 'bg-black/60 hover:bg-white/10 border border-transparent text-slate-100'
+                        }`}
+                      >
+                        <span className="min-w-0 leading-snug">
+                          {option.label[lang]}{' '}
+                          <span className="text-amber-300 font-semibold whitespace-nowrap">
+                            — {option.fee}
+                          </span>
+                        </span>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
             {errors.serviceId && (
               <p role="alert" className="mt-1 text-[11px] text-rose-300">
                 {errors.serviceId}
@@ -602,7 +676,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
       {/* Saved Form Requests Tracking Ledger */}
       <section
         data-testid="form-orders-ledger"
-        className="rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/15 p-3 shadow-xl space-y-2.5"
+        className="rr-glass-card rounded-2xl backdrop-blur-xl bg-white/[0.07] border border-white/15 p-3 shadow-xl space-y-2.5"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

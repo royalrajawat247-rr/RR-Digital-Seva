@@ -10,8 +10,8 @@ const PWA_MANIFEST = {
   name: 'RR Digital Seva • Sarkari Yojana & Citizen Hub',
   short_name: 'RR Seva',
   description: 'Independent Citizen Information & Digital Assistance Portal by RR Tech Labs.',
-  theme_color: '#0b0817',
-  background_color: '#0b0817',
+  theme_color: '#000000',
+  background_color: '#000000',
   display: 'standalone' as const,
   start_url: '/',
   scope: '/',
@@ -38,16 +38,18 @@ const PWA_MANIFEST = {
 };
 
 const DEV_SW_SCRIPT = `
-const CACHE_NAME = 'rr-digital-seva-dev-v2';
+const CACHE_NAME = 'rr-digital-seva-dev-v3';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
+  '/favicon.png',
   '/icon.svg',
   '/apple-touch-icon.png',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png'
+  '/pwa-maskable-512x512.png',
+  '/splash-emblem.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -128,7 +130,7 @@ export default defineConfig(() => {
         configureServer(server) {
           server.middlewares.use((req, res, next) => {
             const reqPath = req.url?.split('?')[0];
-            if (reqPath === '/manifest.webmanifest') {
+            if (reqPath === '/manifest.webmanifest' || reqPath === '/manifest.json') {
               res.statusCode = 200;
               res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
               res.end(JSON.stringify(PWA_MANIFEST, null, 2));
@@ -163,7 +165,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         injectRegister: false,
         manifestFilename: 'manifest.webmanifest',
-        includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
+        includeAssets: ['favicon.png', 'icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'splash-emblem.png'],
         manifest: PWA_MANIFEST,
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,webmanifest,json}'],

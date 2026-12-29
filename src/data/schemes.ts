@@ -1,4 +1,5 @@
 import { BilingualText, FreeToolApp, SchemeCategory, SchemeItem } from '../types';
+import { APP_URLS } from '../utils/links';
 
 export const THEME_META: Record<
   'cosmic' | 'leaves' | 'amoled',
@@ -26,7 +27,7 @@ export const CATEGORY_TABS: Array<{ id: SchemeCategory; label: BilingualText }> 
   { id: 'jobs', label: { en: 'Jobs', hi: 'भर्ती व जॉब्स' } },
 ];
 
-export const KAMAL_DOCUMENTS: Array<{ id: string; label: BilingualText; hint: BilingualText }> = [
+export const UP_MANDATORY_DOCUMENTS: Array<{ id: string; label: BilingualText; hint: BilingualText }> = [
   {
     id: 'aadhaar',
     label: { en: 'Aadhaar Card', hi: 'आधार कार्ड' },
@@ -50,42 +51,6 @@ export const KAMAL_DOCUMENTS: Array<{ id: string; label: BilingualText; hint: Bi
 ];
 
 export const SCHEMES: SchemeItem[] = [
-  {
-    id: 'cm-kamal-yojana',
-    category: 'up',
-    categoryLabel: { en: 'UP Welfare', hi: 'उत्तर प्रदेश कल्याण' },
-    title: {
-      en: 'CM Kamal Yojana (UP)',
-      hi: 'मुख्यमंत्री कमल योजना (यूपी)',
-    },
-    subtitle: {
-      en: 'State Citizen Welfare, Financial & Digital Support Guide',
-      hi: 'नागरिक कल्याण, वित्तीय सहायता व दस्तावेज़ मार्गदर्शन',
-    },
-    benefitSummary: {
-      en: 'Check eligibility in 10 seconds, verify your 4 mandatory documents, and access the official Uttar Pradesh government portal.',
-      hi: '10 सेकंड में पात्रता जांचें, 4 आवश्यक दस्तावेज़ तैयार करें और सीधे यूपी सरकार के आधिकारिक पोर्टल पर जाएं।',
-    },
-    steps: {
-      en: [
-        'Verify UP residency, age 18+, and annual household income criteria below.',
-        'Keep scanned copies of Aadhaar, Voter ID, Bank Passbook, and Family ID ready.',
-        'Visit the official UP portal (up.gov.in) to view active notifications and submit.',
-      ],
-      hi: [
-        'नीचे यूपी निवास, आयु 18+ और वार्षिक पारिवारिक आय की पात्रता जांचें।',
-        'आधार, वोटर आईडी, बैंक पासबुक और फैमिली आईडी की कॉपी तैयार रखें।',
-        'आधिकारिक यूपी पोर्टल (up.gov.in) पर जाकर नवीनतम सूचना और आवेदन देखें।',
-      ],
-    },
-    requiredDocs: {
-      en: ['Aadhaar Card (Mobile linked)', 'Voter ID (EPIC)', 'Bank Passbook (DBT seeded)', 'UP Family ID / Ration Card'],
-      hi: ['आधार कार्ड (मोबाइल लिंक)', 'वोटर आईडी कार्ड (EPIC)', 'बैंक पासबुक (DBT लिंक)', 'यूपी फैमिली आईडी / राशन कार्ड'],
-    },
-    links: [{ label: { en: 'Visit up.gov.in', hi: 'up.gov.in खोलें' }, url: 'https://up.gov.in' }],
-    keywords: ['kamal', 'up', 'uttar pradesh', 'cm', 'कमल', 'यूपी', 'yojana', 'family id'],
-    featuredKamal: true,
-  },
   {
     id: 'pm-surya-ghar-mudra',
     category: 'central',
@@ -314,7 +279,6 @@ export const SCHEMES: SchemeItem[] = [
 ];
 
 export const FORM_SERVICE_OPTIONS: Array<{ id: string; fee: string; label: BilingualText }> = [
-  { id: 'cm-kamal', fee: '₹49', label: { en: 'CM Kamal Yojana (UP) Form & Guidance', hi: 'मुख्यमंत्री कमल योजना (यूपी) फॉर्म सहायता' } },
   { id: 'surya-mudra', fee: '₹49', label: { en: 'PM Surya Ghar / Mudra Loan Application', hi: 'पीएम सूर्य घर / मुद्रा लोन आवेदन' } },
   { id: 'sarkari-exam', fee: '₹49', label: { en: 'Sarkari Exam / OTR / Admit Card Form', hi: 'सरकारी परीक्षा / OTR / एडमिट कार्ड फॉर्म' } },
   { id: 'ayushman-kisan', fee: '₹49', label: { en: 'Ayushman Card / PM-Kisan e-KYC', hi: 'आयुष्मान कार्ड / पीएम-किसान ई-केवाईसी' } },
@@ -325,37 +289,70 @@ export const FORM_SERVICE_OPTIONS: Array<{ id: string; fee: string; label: Bilin
 
 export const FREE_TOOLS: FreeToolApp[] = [
   {
-    id: 'purepdf',
-    name: 'PurePDF',
-    category: { en: 'Offline Document Scanner & PDF', hi: 'ऑफ़लाइन डॉक्यूमेंट स्कैनर व PDF' },
-    description: {
-      en: 'Scan Aadhaar, marksheets, and certificates cleanly into compressed PDF files right in your browser.',
-      hi: 'आधार, मार्कशीट और प्रमाण पत्रों को सीधे ब्राउज़र में साफ और कम साइज की PDF में बदलें।',
-    },
-    url: 'https://purepdf-offline-pdf-scan-72f70.web.app/',
-    accentClass: 'from-amber-400/20 to-orange-500/10 border-amber-400/30',
-  },
-  {
     id: 'jobready-cv',
     name: 'JobReady CV',
-    category: { en: 'ATS Resume & Bio-Data Builder', hi: 'रिज्यूमे व बायोडाटा मेकर' },
+    category: { en: 'Resume & CV Maker', hi: 'रिज्यूमे व सीवी मेकर' },
     description: {
       en: 'Create clean, job-ready resumes and sarkari/private bio-data sheets in minutes with instant PDF export.',
       hi: 'सरकारी व प्राइवेट नौकरी के लिए प्रोफेशनल रिज्यूमे और बायोडाटा मिनटों में बनाएं।',
     },
-    url: 'https://jobready-resume-cv-maker.web.app/',
-    accentClass: 'from-emerald-400/20 to-teal-500/10 border-emerald-400/30',
+    url: APP_URLS['jobready-cv'],
+    accentClass: 'from-sky-400/20 to-indigo-500/10 border-sky-400/30',
+  },
+  {
+    id: 'purepdf',
+    name: 'PurePDF Scanner',
+    category: { en: 'Offline PDF & Scan', hi: 'ऑफ़लाइन PDF व स्कैन' },
+    description: {
+      en: 'Scan Aadhaar, marksheets, and certificates cleanly into compressed PDF files right in your browser.',
+      hi: 'आधार, मार्कशीट और प्रमाण पत्रों को सीधे ब्राउज़र में साफ और कम साइज की PDF में बदलें।',
+    },
+    url: APP_URLS.purepdf,
+    accentClass: 'from-amber-400/20 to-orange-500/10 border-amber-400/30',
   },
   {
     id: 'royal-vault',
-    name: 'Royal Vault',
-    category: { en: 'Private Calculator & Secure Vault', hi: 'प्राइवेट कैलकुलेटर व सुरक्षित वॉल्ट' },
+    name: 'Calculator Royal Vault',
+    category: { en: 'Calculator & Vault', hi: 'कैलकुलेटर व वॉल्ट' },
     description: {
       en: 'Smart everyday calculator paired with a discreet personal vault for quick local privacy protection.',
       hi: 'रोज़मर्रा के हिसाब के साथ निजी नोट्स और दस्तावेज़ों की सुरक्षा के लिए स्मार्ट कैलकुलेटर वॉल्ट।',
     },
-    url: 'https://calculator-royal-vault.web.app/',
+    url: APP_URLS['royal-vault'],
     accentClass: 'from-purple-400/20 to-fuchsia-500/10 border-purple-400/30',
+  },
+  {
+    id: 'rr-digital-seva',
+    name: 'RR Digital Seva',
+    category: { en: 'Sarkari Yojana & Citizen Hub', hi: 'सरकारी योजना व नागरिक हब' },
+    description: {
+      en: 'Independent UP & Central scheme guide, eligibility checker, ID/RTO directory, and offline document hub.',
+      hi: 'यूपी व केंद्रीय योजनाओं, पात्रता जांच, आईडी/आरटीओ लिंक और ऑफ़लाइन दस्तावेज़ हब।',
+    },
+    url: APP_URLS['rr-digital-seva'],
+    accentClass: 'from-emerald-400/20 to-cyan-500/10 border-emerald-400/30',
+  },
+  {
+    id: 'stylish-fonts',
+    name: 'Stylish Fonts & Nicknames',
+    category: { en: 'Fancy Text & Bio Studio', hi: 'फैंसी टेक्स्ट व बायो स्टूडियो' },
+    description: {
+      en: 'Generate cool gaming nicknames, Instagram bio styles, symbols, and copy-ready Unicode fonts instantly.',
+      hi: 'कूल गेमिंग नाम, इंस्टाग्राम बायो स्टाइल, सिंबल और कॉपी-रेडी यूनिकोड फॉन्ट तुरंत बनाएं।',
+    },
+    url: APP_URLS['stylish-fonts'],
+    accentClass: 'from-pink-400/20 to-violet-500/10 border-pink-400/30',
+  },
+  {
+    id: 'billbook-gst',
+    name: 'BillBook GST & Udhaar Khata',
+    category: { en: 'Billing & Khata Ledger', hi: 'बिलिंग व उधार खाता लेजर' },
+    description: {
+      en: 'Fast GST invoice creator, customer udhaar khata ledger, and payment reminders built for small shops.',
+      hi: 'छोटे व्यापारियों के लिए तेज़ GST बिलिंग, ग्राहक उधार खाता बही और पेमेंट रिमाइंडर ऐप।',
+    },
+    url: APP_URLS['billbook-gst'],
+    accentClass: 'from-teal-400/20 to-emerald-500/10 border-teal-400/30',
   },
 ];
 
@@ -363,8 +360,8 @@ export const UI_COPY = {
   brandTitle: 'RR Digital Seva',
   brandSub: 'by RR Tech Labs',
   liveTicker: {
-    en: 'LIVE: CM Kamal Yojana UP Portal Active • PM Surya Ghar Subsidy Open • UP e-District & Family ID Online',
-    hi: 'LIVE: सीएम कमल योजना यूपी पोर्टल सक्रिय • पीएम सूर्य घर सब्सिडी चालू • यूपी ई-डिस्ट्रिक्ट व फैमिली आईडी ऑनलाइन',
+    en: 'LIVE: PM Surya Ghar Subsidy Open • UP e-District & Family ID Online • Ayushman & PM-Kisan e-KYC Active',
+    hi: 'LIVE: पीएम सूर्य घर सब्सिडी चालू • यूपी ई-डिस्ट्रिक्ट व फैमिली आईडी ऑनलाइन • आयुष्मान व पीएम-किसान ई-केवाईसी सक्रिय',
   },
   disclaimer: {
     en: 'Independent Citizen Information & Digital Assistance Portal by RR Tech Labs (Not a government website).',
@@ -373,24 +370,12 @@ export const UI_COPY = {
   nav: {
     yojana: { en: 'Yojana Hub', hi: 'योजना हब' },
     form: { en: 'Form Assist', hi: 'फॉर्म सहायता' },
-    tools: { en: 'Free Tools', hi: 'फ्री टूल्स' },
+    tools: { en: 'My Apps', hi: 'मेरे ऐप्स' },
     support: { en: 'Support', hi: 'सपोर्ट' },
   },
   searchPlaceholder: {
     en: 'Search schemes, ID, RTO, jobs...',
     hi: 'योजना, आधार, आरटीओ या जॉब खोजें...',
-  },
-  voiceUnsupported: {
-    en: 'Voice search is not supported in this browser — please type your query.',
-    hi: 'इस ब्राउज़र में वॉइस सर्च उपलब्ध नहीं है — कृपया लिखकर खोजें।',
-  },
-  kamalCheckerTitle: {
-    en: 'CM Kamal Yojana Eligibility Checker',
-    hi: 'मुख्यमंत्री कमल योजना पात्रता जांच',
-  },
-  kamalChecklistTitle: {
-    en: '4-Document Readiness Checklist',
-    hi: '4 आवश्यक दस्तावेज़ चेकलिस्ट',
   },
   formTitle: {
     en: 'Online Form Assistance',
@@ -401,12 +386,12 @@ export const UI_COPY = {
     hi: 'दस्तावेज़ तैयार करने या ऑनलाइन फॉर्म भरने में सहायता चाहिए? नीचे विवरण भरें और सीधे RR Tech Labs को भेजें।',
   },
   toolsTitle: {
-    en: 'Free Citizen Utility Apps',
-    hi: 'निःशुल्क डिजिटल उपयोगिता टूल्स',
+    en: 'RR Tech Labs Apps',
+    hi: 'RR Tech Labs ऐप्स',
   },
   toolsSubtitle: {
-    en: 'Fast web tools by RR Tech Labs to scan documents, build resumes, and calculate privately.',
-    hi: 'दस्तावेज़ स्कैन, रिज्यूमे निर्माण और सुरक्षित गणना के लिए RR Tech Labs के मुफ्त वेब टूल्स।',
+    en: '6 live web apps by RR Tech Labs for resumes, PDF scanning, secure vault, fonts, GST billing, and citizen services.',
+    hi: 'रिज्यूमे, PDF स्कैन, सुरक्षित वॉल्ट, फैंसी फॉन्ट्स, GST बिलिंग और नागरिक सेवाओं के लिए RR Tech Labs के 6 लाइव ऐप्स।',
   },
   supportTitle: {
     en: 'Studio Support & Transparency',

@@ -1,8 +1,6 @@
 import {
   FormAssistErrors,
   FormAssistValues,
-  KamalEligibilityInput,
-  KamalEligibilityResult,
   Language,
   QuizInput,
   SchemeCategory,
@@ -27,10 +25,6 @@ export function doesSchemeMatchQuiz(item: SchemeItem, quiz: QuizInput): boolean 
   }
 
   // 2. Family income filter
-  const isBPLorEWS = quiz.incomeRange === 'under_1l' || quiz.incomeRange === '1l_2.5l';
-  if (item.id === 'cm-kamal-yojana' && !isBPLorEWS && quiz.specialNeed !== 'certs') {
-    return false;
-  }
   if (
     item.id === 'ayushman-pm-kisan' &&
     quiz.incomeRange === 'above_5l' &&
@@ -89,49 +83,6 @@ export function filterSchemes(
 
     return haystack.includes(normalized);
   });
-}
-
-export function evaluateKamalEligibility(input: KamalEligibilityInput): KamalEligibilityResult {
-  const eligible = input.isUPResident && input.age18Plus && input.annualIncomeWithinLimit;
-  if (eligible) {
-    return {
-      eligible: true,
-      headline: {
-        en: 'Eligible for Primary Review',
-        hi: 'प्राथमिक पात्रता पूर्ण है',
-      },
-      detail: {
-        en: 'You meet the residency, age (18+), and household income checks. Prepare all 4 documents below and verify official notices on up.gov.in.',
-        hi: 'आप निवास, आयु (18+) और आय मानदंड पूरे करते हैं। नीचे दिए सभी 4 दस्तावेज़ तैयार रखें और up.gov.in पर आधिकारिक सूचना जांचें।',
-      },
-    };
-  }
-
-  const missing: { en: string[]; hi: string[] } = { en: [], hi: [] };
-  if (!input.isUPResident) {
-    missing.en.push('Uttar Pradesh residency');
-    missing.hi.push('उत्तर प्रदेश का स्थायी निवास');
-  }
-  if (!input.age18Plus) {
-    missing.en.push('minimum age 18+');
-    missing.hi.push('न्यूनतम आयु 18+ वर्ष');
-  }
-  if (!input.annualIncomeWithinLimit) {
-    missing.en.push('income within scheme limit');
-    missing.hi.push('निर्धारित वार्षिक आय सीमा');
-  }
-
-  return {
-    eligible: false,
-    headline: {
-      en: 'Criteria Not Fully Met',
-      hi: 'सभी पात्रता शर्तें पूर्ण नहीं हैं',
-    },
-    detail: {
-      en: `Requires: ${missing.en.join(', ')}. Check alternate central or state schemes in the directory.`,
-      hi: `आवश्यक शर्तें: ${missing.hi.join(', ')}। अन्य पात्र योजनाओं के लिए निर्देशिका देखें।`,
-    },
-  };
 }
 
 export function normalizeWhatsAppDigits(raw: string): string {

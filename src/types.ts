@@ -33,19 +33,6 @@ export interface SchemeItem {
   };
   links: PortalLink[];
   keywords: string[];
-  featuredKamal?: boolean;
-}
-
-export interface KamalEligibilityInput {
-  isUPResident: boolean;
-  age18Plus: boolean;
-  annualIncomeWithinLimit: boolean;
-}
-
-export interface KamalEligibilityResult {
-  eligible: boolean;
-  headline: BilingualText;
-  detail: BilingualText;
 }
 
 export interface FormAssistValues {

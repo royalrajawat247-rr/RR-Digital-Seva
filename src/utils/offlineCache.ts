@@ -1,28 +1,20 @@
 import { SCHEMES } from '../data/schemes';
-import { KamalEligibilityInput, SchemeItem } from '../types';
+import { SchemeItem } from '../types';
 
 export const OFFLINE_DIRECTORY_KEY = 'rr_yojana_directory_cache_v1';
-export const OFFLINE_CHECKLIST_KEY = 'rr_kamal_docs_v1';
-export const OFFLINE_ELIGIBILITY_KEY = 'rr_kamal_eligibility_v1';
+export const OFFLINE_CHECKLIST_KEY = 'rr_up_docs_v1';
 
 const IDB_NAME = 'rr_digital_seva_db';
 const IDB_STORE = 'offline_cache';
 const IDB_VERSION = 1;
-const CACHE_SCHEMA_VERSION = 2;
+const CACHE_SCHEMA_VERSION = 3;
 
 export interface CachedYojanaPayload {
   schemes: SchemeItem[];
   checkedDocs: Record<string, boolean>;
-  eligibility: KamalEligibilityInput;
   cachedAt: number;
   schemaVersion?: number;
 }
-
-export const DEFAULT_ELIGIBILITY: KamalEligibilityInput = {
-  isUPResident: true,
-  age18Plus: true,
-  annualIncomeWithinLimit: true,
-};
 
 export function normalizeCachedSchemes(rawSchemes: unknown): SchemeItem[] {
   if (!Array.isArray(rawSchemes) || rawSchemes.length === 0) {
@@ -31,53 +23,33 @@ export function normalizeCachedSchemes(rawSchemes: unknown): SchemeItem[] {
 
   const bundledById = new Map(SCHEMES.map((s) => [s.id, s]));
 
-  const normalized = rawSchemes
-    .map((entry): SchemeItem | null => {
-      if (!entry || typeof entry !== 'object') return null;
-      const item = entry as Partial<SchemeItem>;
-      if (typeof item.id !== 'string' || !item.id) return null;
+  // Only keep active schemes present in the current bundled catalog so removed
+  // legacy schemes can never resurface from stale localStorage or IndexedDB caches.
+  const seen = new Set<string>();
+  const normalized: SchemeItem[] = [];
 
-      const bundled = bundledById.get(item.id);
-      if (bundled) {
-        return {
-          ...item,
-          ...bundled,
-        };
-      }
+  for (const entry of rawSchemes) {
+    if (!entry || typeof entry !== 'object') continue;
+    const item = entry as Partial<SchemeItem>;
+    if (typeof item.id !== 'string' || !item.id || seen.has(item.id)) continue;
 
-      return {
-        id: item.id,
-        category: item.category ?? 'up',
-        categoryLabel: {
-          en: item.categoryLabel?.en ?? 'Scheme',
-          hi: item.categoryLabel?.hi ?? 'योजना',
-        },
-        title: {
-          en: item.title?.en ?? item.id,
-          hi: item.title?.hi ?? item.title?.en ?? item.id,
-        },
-        subtitle: {
-          en: item.subtitle?.en ?? '',
-          hi: item.subtitle?.hi ?? '',
-        },
-        benefitSummary: {
-          en: item.benefitSummary?.en ?? '',
-          hi: item.benefitSummary?.hi ?? '',
-        },
-        steps: {
-          en: Array.isArray(item.steps?.en) ? item.steps.en : [],
-          hi: Array.isArray(item.steps?.hi) ? item.steps.hi : [],
-        },
-        requiredDocs: {
-          en: Array.isArray(item.requiredDocs?.en) ? item.requiredDocs.en : [],
-          hi: Array.isArray(item.requiredDocs?.hi) ? item.requiredDocs.hi : [],
-        },
-        links: Array.isArray(item.links) ? item.links : [],
-        keywords: Array.isArray(item.keywords) ? item.keywords : [],
-        featuredKamal: item.featuredKamal,
-      };
-    })
-    .filter((s): s is SchemeItem => s !== null);
+    const bundled = bundledById.get(item.id);
+    if (!bundled) continue;
+
+    seen.add(item.id);
+    normalized.push(bundled);
+  }
+
+  // Ensure any newly promoted or missing bundled schemes appear in canonical order.
+  for (const scheme of SCHEMES) {
+    if (!seen.has(scheme.id)) {
+      normalized.push(scheme);
+    }
+  }
+
+  // Always respect canonical catalog ordering so promoted schemes stay at the top.
+  const orderIndex = new Map(SCHEMES.map((s, idx) => [s.id, idx]));
+  normalized.sort((a, b) => (orderIndex.get(a.id) ?? 999) - (orderIndex.get(b.id) ?? 999));
 
   return normalized.length > 0 ? normalized : SCHEMES;
 }
@@ -135,7 +107,6 @@ async function idbGet<T>(key: string): Promise<T | null> {
 export function loadLocalStorageSnapshot(): CachedYojanaPayload {
   let schemes: SchemeItem[] = SCHEMES;
   let checkedDocs: Record<string, boolean> = {};
-  let eligibility: KamalEligibilityInput = DEFAULT_ELIGIBILITY;
   let cachedAt = Date.now();
 
   if (typeof localStorage !== 'undefined') {
@@ -148,10 +119,7 @@ export function loadLocalStorageSnapshot(): CachedYojanaPayload {
           schemaVersion?: number;
         };
         if (Array.isArray(parsed.schemes) && parsed.schemes.length > 0) {
-          schemes =
-            parsed.schemaVersion === CACHE_SCHEMA_VERSION
-              ? normalizeCachedSchemes(parsed.schemes)
-              : normalizeCachedSchemes(parsed.schemes);
+          schemes = normalizeCachedSchemes(parsed.schemes);
         }
         if (typeof parsed.cachedAt === 'number') {
           cachedAt = parsed.cachedAt;
@@ -169,24 +137,14 @@ export function loadLocalStorageSnapshot(): CachedYojanaPayload {
     } catch {
       checkedDocs = {};
     }
-
-    try {
-      const eligRaw = localStorage.getItem(OFFLINE_ELIGIBILITY_KEY);
-      if (eligRaw) {
-        eligibility = { ...DEFAULT_ELIGIBILITY, ...(JSON.parse(eligRaw) as Partial<KamalEligibilityInput>) };
-      }
-    } catch {
-      eligibility = DEFAULT_ELIGIBILITY;
-    }
   }
 
-  return { schemes, checkedDocs, eligibility, cachedAt, schemaVersion: CACHE_SCHEMA_VERSION };
+  return { schemes, checkedDocs, cachedAt, schemaVersion: CACHE_SCHEMA_VERSION };
 }
 
 export async function persistOfflineCache(payload: {
   schemes: SchemeItem[];
   checkedDocs: Record<string, boolean>;
-  eligibility: KamalEligibilityInput;
 }): Promise<number> {
   const cachedAt = Date.now();
   const normalizedSchemes = normalizeCachedSchemes(payload.schemes);
@@ -202,7 +160,6 @@ export async function persistOfflineCache(payload: {
         })
       );
       localStorage.setItem(OFFLINE_CHECKLIST_KEY, JSON.stringify(payload.checkedDocs));
-      localStorage.setItem(OFFLINE_ELIGIBILITY_KEY, JSON.stringify(payload.eligibility));
     } catch {
       // Ignore storage quota errors
     }
@@ -212,7 +169,6 @@ export async function persistOfflineCache(payload: {
     await idbSet('yojana_state', {
       schemes: normalizedSchemes,
       checkedDocs: payload.checkedDocs,
-      eligibility: payload.eligibility,
       cachedAt,
       schemaVersion: CACHE_SCHEMA_VERSION,
     });
@@ -227,8 +183,6 @@ export async function hydrateOfflineCache(): Promise<CachedYojanaPayload> {
   const local = loadLocalStorageSnapshot();
   const hasLocalChecklistKey =
     typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_CHECKLIST_KEY) !== null;
-  const hasLocalEligibilityKey =
-    typeof localStorage !== 'undefined' && localStorage.getItem(OFFLINE_ELIGIBILITY_KEY) !== null;
 
   try {
     const idbData = await idbGet<CachedYojanaPayload>('yojana_state');
@@ -236,9 +190,6 @@ export async function hydrateOfflineCache(): Promise<CachedYojanaPayload> {
       return {
         schemes: normalizeCachedSchemes(idbData.schemes),
         checkedDocs: hasLocalChecklistKey ? local.checkedDocs : idbData.checkedDocs || {},
-        eligibility: hasLocalEligibilityKey
-          ? local.eligibility
-          : idbData.eligibility || local.eligibility,
         cachedAt: idbData.cachedAt || local.cachedAt,
         schemaVersion: CACHE_SCHEMA_VERSION,
       };

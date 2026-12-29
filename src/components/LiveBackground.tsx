@@ -45,12 +45,12 @@ export const LiveBackground: React.FC<LiveBackgroundProps> = ({ theme }) => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -250,23 +250,67 @@ export const LiveBackground: React.FC<LiveBackgroundProps> = ({ theme }) => {
       }
     };
 
-    if (prefersReducedMotion) {
-      renderFrame(false);
-    } else {
-      let last = performance.now();
-      const loop = (now: number) => {
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
-        time += dt;
-        renderFrame(true);
-        rafId = requestAnimationFrame(loop);
-      };
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let isReduced = prefersReducedMotion;
+    let last = performance.now();
+
+    const loop = (now: number) => {
+      if (document.hidden || isReduced) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      time += dt;
+      renderFrame(true);
       rafId = requestAnimationFrame(loop);
-    }
+    };
+
+    const startLoop = () => {
+      if (isReduced || document.hidden) {
+        renderFrame(false);
+        return;
+      }
+      if (!rafId) {
+        last = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      isReduced = e.matches;
+      if (isReduced) {
+        stopLoop();
+        renderFrame(false);
+      } else {
+        startLoop();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    motionQuery.addEventListener?.('change', handleMotionChange);
+    startLoop();
 
     return () => {
       window.removeEventListener('resize', resize);
-      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionQuery.removeEventListener?.('change', handleMotionChange);
+      stopLoop();
     };
   }, []);
 
