@@ -8,14 +8,21 @@ import {
   addTrackerEntry,
   appendFormOrderLedger,
   buildPrintableReceiptHtml,
+  buildSupportTicketMailto,
+  CERTIFICATE_REMINDER_WINDOW_DAYS,
   cycleOrderReceiptStatus,
   cycleTrackerStatus,
   DEFAULT_PREFERENCES,
   formatApplicationReceiptText,
+  getCertificateExpiryStatus,
+  getExpiringCertificateAlerts,
   getReceiptVerificationCode,
   loadPreferences,
+  loadSupportTickets,
   removeFormOrderEntry,
   removeTrackerEntry,
+  saveSupportTicket,
+  SUPPORT_TICKETS_KEY,
 } from './citizenHubStorage';
 import {
   DEFAULT_QUIZ_INPUT,
@@ -487,3 +494,88 @@ test('bookmarks utility normalizes IDs, toggles favorites in reverse-recency ord
   assert.deepEqual(loadBookmarkedSchemeIds(mockStorage), [firstId, secondId]);
   assert.ok(RR_LOCAL_STORAGE_KEYS.includes(BOOKMARKS_STORAGE_KEY));
 });
+
+test('certificate validity expiry helper detects expired, expiring soon (<=30d), and valid entries deterministically', () => {
+  const nowMs = Date.UTC(2026, 11, 29, 10, 0, 0); // 2026-12-29
+
+  assert.equal(CERTIFICATE_REMINDER_WINDOW_DAYS, 30);
+  assert.equal(getCertificateExpiryStatus(undefined, nowMs), null);
+  assert.equal(getCertificateExpiryStatus('invalid-date', nowMs), null);
+
+  const expired = getCertificateExpiryStatus('2026-12-25', nowMs);
+  assert.deepEqual(expired, {
+    daysRemaining: -4,
+    state: 'expired',
+    expiresAt: '2026-12-25',
+  });
+
+  const soon = getCertificateExpiryStatus('2027-01-08', nowMs);
+  assert.deepEqual(soon, {
+    daysRemaining: 10,
+    state: 'expiring_soon',
+    expiresAt: '2027-01-08',
+  });
+
+  const valid = getCertificateExpiryStatus('2027-06-01', nowMs);
+  assert.equal(valid?.state, 'valid');
+  assert.ok((valid?.daysRemaining ?? 0) > 30);
+
+  let items = addTrackerEntry([], 'Income Certificate', 'UP-INC-2026-01', 'approved', '2027-01-08');
+  items = addTrackerEntry(items, 'Old Domicile Cert', 'UP-DOM-2025-99', 'approved', '2026-12-25');
+  items = addTrackerEntry(items, 'Future Cert', 'UP-FUT-2027-11', 'approved', '2027-06-01');
+  items = addTrackerEntry(items, 'No Expiry Item', 'UP-NOEXP-1');
+
+  const alerts = getExpiringCertificateAlerts(items, nowMs);
+  assert.equal(alerts.length, 2);
+  assert.equal(alerts[0].item.label, 'Old Domicile Cert');
+  assert.equal(alerts[0].expiry.state, 'expired');
+  assert.equal(alerts[1].item.label, 'Income Certificate');
+  assert.equal(alerts[1].expiry.state, 'expiring_soon');
+});
+
+test('support ticket storage persists safely and builds mailto URIs without duplicate legal buttons in SupportTab', () => {
+  const memStore: Record<string, string> = {};
+  const mockStorage = {
+    getItem(k: string) {
+      return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+    },
+    setItem(k: string, v: string) {
+      memStore[k] = v;
+    },
+  };
+
+  assert.ok(RR_LOCAL_STORAGE_KEYS.includes(SUPPORT_TICKETS_KEY));
+
+  const saved = saveSupportTicket(
+    [],
+    {
+      issueType: 'Scheme Update',
+      subject: 'PM Surya Ghar portal link',
+      details: 'Tested on mobile PWA offline mode',
+    },
+    mockStorage
+  );
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].issueType, 'Scheme Update');
+
+  const reloaded = loadSupportTickets(mockStorage);
+  assert.equal(reloaded.length, 1);
+  assert.equal(reloaded[0].subject, 'PM Surya Ghar portal link');
+
+  const mailto = buildSupportTicketMailto({
+    email: 'royalrajawat247@gmail.com',
+    issueType: 'Scheme Update',
+    subject: 'PM Surya Ghar portal link',
+    details: 'Tested on mobile PWA offline mode',
+  });
+  assert.ok(mailto.startsWith('mailto:royalrajawat247@gmail.com?subject='));
+  assert.ok(mailto.includes(encodeURIComponent('[RR Digital Seva • Scheme Update]')));
+  assert.ok(mailto.includes(encodeURIComponent('PM Surya Ghar portal link')));
+
+  const supportTabSource = fs.readFileSync(path.join('src', 'components', 'SupportTab.tsx'), 'utf8');
+  assert.ok(!supportTabSource.includes('Terms of Service'));
+  assert.ok(!supportTabSource.includes('Privacy Policy'));
+  assert.ok(supportTabSource.includes('Share on WhatsApp'));
+  assert.ok(supportTabSource.includes('PWAInstallButton'));
+});
+

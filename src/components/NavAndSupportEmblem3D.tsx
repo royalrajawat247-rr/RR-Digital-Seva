@@ -11,7 +11,9 @@ export type Emblem3DId =
   | 'support-whatsapp'
   | 'support-tracker'
   | 'support-desk'
+  | 'support-mail-gold'
   | 'support-ticket'
+  | 'support-ticket-gold'
   | 'support-social'
   | 'support-ecosystem'
   | 'trust-hub'
@@ -148,6 +150,17 @@ const PALETTES: Record<Emblem3DId, EmblemPalette> = {
     accentStart: '#FDE68A',
     accentEnd: '#F59E0B',
   },
+  'support-mail-gold': {
+    bgTop: '#452408',
+    bgBottom: '#120802',
+    rim: 'rgba(251, 191, 36, 0.72)',
+    glow: '#F59E0B',
+    primaryStart: '#FEF08A',
+    primaryMid: '#F59E0B',
+    primaryEnd: '#B45309',
+    accentStart: '#FFFFFF',
+    accentEnd: '#FDE68A',
+  },
   'support-ticket': {
     bgTop: '#2a1a2e',
     bgBottom: '#08050b',
@@ -158,6 +171,17 @@ const PALETTES: Record<Emblem3DId, EmblemPalette> = {
     primaryEnd: '#DB2777',
     accentStart: '#6EE7B7',
     accentEnd: '#10B981',
+  },
+  'support-ticket-gold': {
+    bgTop: '#3d1f07',
+    bgBottom: '#100702',
+    rim: 'rgba(251, 191, 36, 0.68)',
+    glow: '#FB923C',
+    primaryStart: '#FDE68A',
+    primaryMid: '#F59E0B',
+    primaryEnd: '#C2410C',
+    accentStart: '#FFFBEB',
+    accentEnd: '#FBBF24',
   },
   'support-social': {
     bgTop: '#2b162a',
@@ -424,11 +448,22 @@ export const NavAndSupportEmblem3D: React.FC<NavAndSupportEmblem3DProps> = ({
             <path d="M44 43h4M46 41v4" stroke="#1E1B4B" strokeWidth="1.5" strokeLinecap="round" />
           </g>
         );
+      case 'support-mail-gold':
+        return (
+          <g>
+            {/* Glossy amber-gold 3D mail envelope */}
+            <rect x="13" y="18" width="38" height="28" rx="6" fill={`url(#p-${uid})`} stroke="#FEF9C3" strokeWidth="1.2" />
+            <path d="M15 20 L32 34 L49 20" fill="none" stroke="#451A03" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M16 44 L25 34 M48 44 L39 34" fill="none" stroke="#78350F" strokeWidth="1.8" strokeLinecap="round" opacity="0.65" />
+            <path d="M17 20 H47" stroke="#FFFFFF" strokeWidth="1.1" strokeOpacity="0.6" strokeLinecap="round" />
+          </g>
+        );
       case 'support-ticket':
+      case 'support-ticket-gold':
         return (
           <g>
             <path d="M14 23 h36 v6 a3 3 0 0 0 0 6 v6 H14 v-6 a3 3 0 0 0 0 -6 z" fill={`url(#p-${uid})`} stroke="#FFEDD5" strokeWidth="1" />
-            <line x1="25" y1="24" x2="25" y2="40" stroke="#1E1B4B" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
+            <line x1="25" y1="24" x2="25" y2="40" stroke="#451A03" strokeWidth="1.8" strokeDasharray="2.5 2.5" />
             <circle cx="38" cy="32" r="5" fill={`url(#a-${uid})`} />
           </g>
         );

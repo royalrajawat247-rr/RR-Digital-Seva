@@ -78,7 +78,22 @@ export interface ApplicationTrackerItem {
   label: string;
   referenceNo: string;
   status: TrackerStatus;
+  expiresAt?: string;
   savedAt: number;
+}
+
+export type SupportTicketIssueType =
+  | 'Bug Report'
+  | 'Scheme Update'
+  | 'Display / UI'
+  | 'General Help';
+
+export interface SupportTicketEntry {
+  id: string;
+  issueType: SupportTicketIssueType;
+  subject: string;
+  details: string;
+  createdAt: number;
 }
 
 export interface AppPreferences {

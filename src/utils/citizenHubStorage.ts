@@ -3,6 +3,8 @@ import {
   AppPreferences,
   FormOrderLedgerEntry,
   Language,
+  SupportTicketEntry,
+  SupportTicketIssueType,
   TrackerStatus,
   WhatsAppReceiptStatus,
 } from '../types';
@@ -10,6 +12,7 @@ import {
 export const PREFERENCES_KEY = 'rr_app_preferences_v1';
 export const APP_TRACKER_KEY = 'rr_application_tracker_v1';
 export const FORM_ORDERS_KEY = 'rr_form_orders_ledger_v1';
+export const SUPPORT_TICKETS_KEY = 'rr_support_tickets_v1';
 
 export const DEFAULT_PREFERENCES: AppPreferences = {
   hapticFeedback: true,
@@ -87,21 +90,75 @@ export function addTrackerEntry(
   current: ApplicationTrackerItem[],
   label: string,
   referenceNo: string,
-  status: TrackerStatus = 'submitted'
+  status: TrackerStatus = 'submitted',
+  expiresAt?: string
 ): ApplicationTrackerItem[] {
   const cleanRef = referenceNo.trim();
   const cleanLabel = label.trim() || 'Citizen Application';
   if (!cleanRef) return current;
+  const cleanExpiry =
+    expiresAt && /^\d{4}-\d{2}-\d{2}$/.test(expiresAt.trim()) ? expiresAt.trim() : undefined;
   const entry: ApplicationTrackerItem = {
     id: `trk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     label: cleanLabel,
     referenceNo: cleanRef,
     status,
+    ...(cleanExpiry ? { expiresAt: cleanExpiry } : {}),
     savedAt: Date.now(),
   };
   const next = [entry, ...current].slice(0, 25);
   saveApplicationTracker(next);
   return next;
+}
+
+export interface CertificateExpiryStatus {
+  daysRemaining: number;
+  state: 'expired' | 'expiring_soon' | 'valid';
+  expiresAt: string;
+}
+
+export const CERTIFICATE_REMINDER_WINDOW_DAYS = 30;
+
+export function getCertificateExpiryStatus(
+  expiresAt?: string,
+  nowMs: number = Date.now()
+): CertificateExpiryStatus | null {
+  if (!expiresAt || !/^\d{4}-\d{2}-\d{2}$/.test(expiresAt)) return null;
+  const [y, m, d] = expiresAt.split('-').map(Number);
+  const expiryUtc = Date.UTC(y, m - 1, d);
+  if (!Number.isFinite(expiryUtc)) return null;
+
+  const nowDate = new Date(nowMs);
+  const todayUtc = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate());
+  const daysRemaining = Math.round((expiryUtc - todayUtc) / 86_400_000);
+
+  if (daysRemaining < 0) {
+    return { daysRemaining, state: 'expired', expiresAt };
+  }
+  if (daysRemaining <= CERTIFICATE_REMINDER_WINDOW_DAYS) {
+    return { daysRemaining, state: 'expiring_soon', expiresAt };
+  }
+  return { daysRemaining, state: 'valid', expiresAt };
+}
+
+export interface CertificateExpiryAlert {
+  item: ApplicationTrackerItem;
+  expiry: CertificateExpiryStatus;
+}
+
+export function getExpiringCertificateAlerts(
+  items: ApplicationTrackerItem[],
+  nowMs: number = Date.now()
+): CertificateExpiryAlert[] {
+  const alerts: CertificateExpiryAlert[] = [];
+  for (const item of items) {
+    const expiry = getCertificateExpiryStatus(item.expiresAt, nowMs);
+    if (expiry && (expiry.state === 'expired' || expiry.state === 'expiring_soon')) {
+      alerts.push({ item, expiry });
+    }
+  }
+  alerts.sort((a, b) => a.expiry.daysRemaining - b.expiry.daysRemaining);
+  return alerts;
 }
 
 const TRACKER_STATUS_ORDER: TrackerStatus[] = ['submitted', 'in_review', 'approved'];
@@ -307,4 +364,88 @@ export function removeFormOrderEntry(
   const next = current.filter((entry) => entry.id !== id);
   saveFormOrderLedger(next);
   return next;
+}
+
+/* Instant Support Tickets (Local-Only) */
+const VALID_ISSUE_TYPES = new Set<SupportTicketIssueType>([
+  'Bug Report',
+  'Scheme Update',
+  'Display / UI',
+  'General Help',
+]);
+
+export function loadSupportTickets(
+  storage?: Pick<Storage, 'getItem'>
+): SupportTicketEntry[] {
+  const target = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+  if (!target) return [];
+  try {
+    const raw = target.getItem(SUPPORT_TICKETS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is SupportTicketEntry =>
+        Boolean(
+          item &&
+            typeof item.id === 'string' &&
+            VALID_ISSUE_TYPES.has(item.issueType) &&
+            typeof item.subject === 'string' &&
+            typeof item.details === 'string'
+        )
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveSupportTicket(
+  current: SupportTicketEntry[],
+  input: {
+    issueType: SupportTicketIssueType;
+    subject: string;
+    details: string;
+  },
+  storage?: Pick<Storage, 'setItem'>
+): SupportTicketEntry[] {
+  const entry: SupportTicketEntry = {
+    id: `tkt-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    issueType: VALID_ISSUE_TYPES.has(input.issueType) ? input.issueType : 'General Help',
+    subject: input.subject.trim() || `${input.issueType} — RR Digital Seva`,
+    details: input.details.trim() || 'No additional details provided.',
+    createdAt: Date.now(),
+  };
+  const next = [entry, ...current].slice(0, 25);
+  const target = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined);
+  if (target) {
+    try {
+      target.setItem(SUPPORT_TICKETS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }
+  return next;
+}
+
+export function buildSupportTicketMailto(input: {
+  email: string;
+  issueType: SupportTicketIssueType;
+  subject: string;
+  details: string;
+}): string {
+  const cleanSubject = input.subject.trim() || `${input.issueType} — RR Digital Seva`;
+  const cleanDetails = input.details.trim() || 'Please assist with this issue.';
+  const mailSubject = `[RR Digital Seva • ${input.issueType}] ${cleanSubject}`;
+  const mailBody = [
+    `Issue Type: ${input.issueType}`,
+    `Subject: ${cleanSubject}`,
+    '',
+    'Details:',
+    cleanDetails,
+    '',
+    '---',
+    'Sent via RR Digital Seva • Instant Ticket Desk',
+  ].join('\n');
+
+  return `mailto:${input.email}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
 }
