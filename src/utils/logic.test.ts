@@ -380,7 +380,7 @@ test('quiz input and filter state loaders fall back safely when localStorage is 
   saveQuizFilterActive(null);
 });
 
-test('enforces clean scheme catalog, 6/6 apps, updated social URLs, and clearRRLocalStorage', () => {
+test('enforces clean scheme catalog, 5/5 apps, updated social URLs, and clearRRLocalStorage', () => {
   const bannedPattern = new RegExp(['ka', 'mal'].join('') + '|' + ['cm-', 'ka', 'mal'].join('') + '|' + ['up-citizen', 'welfare'].join('-'), 'i');
   const walk = (dir: string): string[] => {
     const out: string[] = [];
@@ -400,8 +400,19 @@ test('enforces clean scheme catalog, 6/6 apps, updated social URLs, and clearRRL
   assert.equal(UI_COPY.nav.tools.en, 'My Apps');
   assert.equal(UI_COPY.toolsTitle.en, 'RR Tech Labs Apps');
 
-  assert.equal(FREE_TOOLS.length, 6);
+  assert.equal(FREE_TOOLS.length, 5);
+  assert.ok(!FREE_TOOLS.some((tool) => tool.id === 'rr-digital-seva'));
   assert.ok(FREE_TOOLS.every((tool) => tool.url.startsWith('https://') && tool.url.includes('.web.app/')));
+  assert.deepEqual(
+    FREE_TOOLS.map((t) => [t.id, t.url]),
+    [
+      ['jobready-cv', 'https://jobready-resume-cv-maker.web.app/'],
+      ['purepdf', 'https://purepdf-offline-pdf-scan-72f70.web.app/'],
+      ['royal-vault', 'https://calculator-royal-vault.web.app/'],
+      ['stylish-fonts', 'https://stylish-fonts-nicknames.web.app/'],
+      ['billbook-gst', 'https://billbook-gst-udhaar-khata.web.app/'],
+    ]
+  );
   assert.equal(FREE_TOOLS.find((t) => t.id === 'stylish-fonts')?.url, APP_URLS['stylish-fonts']);
   assert.equal(FREE_TOOLS.find((t) => t.id === 'billbook-gst')?.url, APP_URLS['billbook-gst']);
 
@@ -420,27 +431,41 @@ test('enforces clean scheme catalog, 6/6 apps, updated social URLs, and clearRRL
   assert.equal(removed.length, RR_LOCAL_STORAGE_KEYS.length);
 });
 
-test('documentChecklistSlip formats bilingual text slip and HTML-escaped printable summary', () => {
+test('documentChecklistSlip formats honest bilingual reminder slip without fake receipt cues', () => {
   const checked = { aadhaar: true, voter: false, bank: true, family: false };
   const fixedTs = 1734250000000;
 
   const enText = formatDocumentChecklistSlipText(checked, 'en', fixedTs, 'Aarav <Test>');
-  assert.ok(enText.includes('2/4 Ready'));
-  assert.ok(enText.includes('[VERIFIED] Aadhaar Card'));
-  assert.ok(enText.includes('[PENDING] Voter ID (EPIC)'));
+  assert.ok(enText.includes('Personal 4-Document Checklist'));
+  assert.ok(enText.includes('Self-checked reminder list (Not a govt verification or receipt)'));
+  assert.ok(enText.includes('2/4 Ticked'));
+  assert.ok(enText.includes('[Ticked ✓] Aadhaar Card'));
+  assert.ok(enText.includes('[Pending] Voter ID (EPIC)'));
   assert.ok(enText.includes('Aarav <Test>'));
+  assert.ok(!enText.includes('RR-DOC-'));
+  assert.ok(!enText.includes('VERIFIED'));
+  assert.ok(!enText.includes('4/4 Verified'));
 
   const hiText = formatDocumentChecklistSlipText(checked, 'hi', fixedTs, 'आरव');
-  assert.ok(hiText.includes('2/4'));
-  assert.ok(hiText.includes('सत्यापित'));
-  assert.ok(hiText.includes('लंबित'));
+  assert.ok(hiText.includes('व्यक्तिगत 4-दस्तावेज़ चेकलिस्ट'));
+  assert.ok(hiText.includes('2/4 चिह्नित'));
+  assert.ok(hiText.includes('चिह्नित ✓'));
+  assert.ok(hiText.includes('बाकी'));
+  assert.ok(!hiText.includes('RR-DOC-'));
+  assert.ok(!hiText.includes('सत्यापित'));
 
   const html = buildPrintableDocumentChecklistHtml(checked, 'en', fixedTs, 'Aarav <Test>');
   assert.ok(html.includes('Aarav &lt;Test&gt;'));
   assert.ok(!html.includes('Aarav <Test>'));
-  assert.ok(html.includes('Verified ✓'));
+  assert.ok(html.includes('Personal 4-Document Checklist'));
+  assert.ok(html.includes('Self-checked reminder list (Not a govt verification or receipt)'));
+  assert.ok(html.includes('Ticked ✓'));
   assert.ok(html.includes('Pending'));
-  assert.ok(html.includes('2/4 Verified'));
+  assert.ok(html.includes('2/4 Ticked'));
+  assert.ok(html.includes('background: #000000'));
+  assert.ok(!html.includes('RR-DOC-'));
+  assert.ok(!html.includes('VERIFIED'));
+  assert.ok(!html.includes('Verified ✓'));
 });
 
 test('FORM_SERVICE_OPTIONS maps all 6 services to their exact official portal URLs', () => {

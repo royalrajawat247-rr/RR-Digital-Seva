@@ -119,9 +119,15 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
       <div className="relative z-10 flex items-start gap-3">
         <AppLogo3D appId={logoId} size="md" />
         <div className="min-w-0 flex-1">
-          <span className="text-[11px] font-medium text-cyan-200/90 block leading-tight">
-            {tool.category[lang]}
-          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-medium text-cyan-200/90 leading-tight">
+              {tool.category[lang]}
+            </span>
+            <span className="rr-live-pulse inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-400/35 text-[9.5px] font-semibold text-emerald-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'सक्रिय' : 'Live'}</span>
+            </span>
+          </div>
           <h2 className="font-display text-[15px] font-bold text-white mt-0.5 leading-snug">
             {tool.name}
           </h2>
@@ -138,7 +144,7 @@ const TiltToolCard: React.FC<TiltToolCardProps> = ({
         onClick={(e) => {
           e.stopPropagation();
         }}
-        className="relative z-10 w-full h-[38px] px-3 rounded-xl bg-white/12 hover:bg-white/22 border border-white/20 text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+        className="rr-btn-glass relative z-10 w-full h-[38px] px-3 rounded-xl text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1.5"
       >
         <span>{lang === 'hi' ? `${tool.name} खोलें` : `Launch ${tool.name}`}</span>
         <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -172,13 +178,14 @@ export const FreeTools: React.FC<FreeToolsProps> = ({ lang }) => {
         </div>
         <span
           data-testid="my-apps-live-badge"
-          className="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200 whitespace-nowrap shrink-0 shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+          className="rr-live-pulse inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/16 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200 whitespace-nowrap shrink-0"
         >
-          6 / 6 Live
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
+          <span>5 / 5 Live</span>
         </span>
       </motion.section>
 
-      {/* 6 Live App Launch Cards */}
+      {/* 5 Live App Launch Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 [perspective:1000px]">
         {FREE_TOOLS.map((tool, index) => (
           <TiltToolCard

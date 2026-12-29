@@ -418,7 +418,7 @@ export const LegalTrustHub: React.FC<LegalTrustHubProps> = ({ lang, hapticEnable
             initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0, y: 8 }}
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] px-4 py-2.5 rounded-xl bg-black border border-emerald-400/50 text-emerald-200 text-[12px] font-semibold flex items-center gap-2 shadow-[0_12px_36px_rgba(0,0,0,0.9),0_0_24px_rgba(16,185,129,0.28)]"
+            className="rr-toast-amoled fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] px-4 py-2.5 rounded-xl text-[12px] font-semibold flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" aria-hidden="true" />
             <span>{clearToast}</span>

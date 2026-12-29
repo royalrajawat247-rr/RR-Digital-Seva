@@ -35,8 +35,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
               type="button"
               onClick={() => onSelectTab(id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative h-full flex flex-col items-center justify-center gap-0.5 px-1 transition-colors focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                isActive ? 'text-amber-300' : 'text-slate-300/75 hover:text-white'
+              className={`relative h-[42px] mx-0.5 rounded-xl flex flex-col items-center justify-center gap-0.5 px-1 transition-all focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                isActive ? 'text-white' : 'text-slate-300/75 hover:text-white'
               }`}
             >
               {isActive && (
@@ -44,11 +44,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab, la
                   layoutId={shouldReduceMotion ? undefined : 'bottom-nav-indicator'}
                   transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   aria-hidden="true"
-                  className="absolute top-0 left-1/2 -translate-x-1/2 w-7 h-0.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+                  className="rr-nav-pill-active absolute inset-0 rounded-xl pointer-events-none"
                 />
               )}
-              <Icon className="w-[18px] h-[18px] shrink-0" />
-              <span className="text-[10px] font-medium tracking-tight whitespace-nowrap truncate max-w-full">
+              <Icon
+                className={`relative z-10 w-[18px] h-[18px] shrink-0 transition-transform duration-200 ${
+                  isActive ? '-translate-y-0.5 scale-105 text-sky-200' : ''
+                }`}
+              />
+              <span
+                className={`relative z-10 text-[10px] tracking-tight whitespace-nowrap truncate max-w-full ${
+                  isActive ? 'font-bold text-white' : 'font-medium'
+                }`}
+              >
                 {label}
               </span>
             </button>

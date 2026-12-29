@@ -367,17 +367,6 @@ export const FREE_TOOLS: FreeToolApp[] = [
     accentClass: 'from-purple-400/20 to-fuchsia-500/10 border-purple-400/30',
   },
   {
-    id: 'rr-digital-seva',
-    name: 'RR Digital Seva',
-    category: { en: 'Sarkari Yojana & Citizen Hub', hi: 'सरकारी योजना व नागरिक हब' },
-    description: {
-      en: 'Independent UP & Central scheme guide, eligibility checker, ID/RTO directory, and offline document hub.',
-      hi: 'यूपी व केंद्रीय योजनाओं, पात्रता जांच, आईडी/आरटीओ लिंक और ऑफ़लाइन दस्तावेज़ हब।',
-    },
-    url: APP_URLS['rr-digital-seva'],
-    accentClass: 'from-emerald-400/20 to-cyan-500/10 border-emerald-400/30',
-  },
-  {
     id: 'stylish-fonts',
     name: 'Stylish Fonts & Nicknames',
     category: { en: 'Fancy Text & Bio Studio', hi: 'फैंसी टेक्स्ट व बायो स्टूडियो' },
@@ -435,8 +424,8 @@ export const UI_COPY = {
     hi: 'RR Tech Labs ऐप्स',
   },
   toolsSubtitle: {
-    en: '6 live web apps by RR Tech Labs for resumes, PDF scanning, secure vault, fonts, GST billing, and citizen services.',
-    hi: 'रिज्यूमे, PDF स्कैन, सुरक्षित वॉल्ट, फैंसी फॉन्ट्स, GST बिलिंग और नागरिक सेवाओं के लिए RR Tech Labs के 6 लाइव ऐप्स।',
+    en: '5 other live web apps by RR Tech Labs for resumes, PDF scanning, secure vault, fonts, and GST billing.',
+    hi: 'रिज्यूमे, PDF स्कैन, सुरक्षित वॉल्ट, फैंसी फॉन्ट्स और GST बिलिंग के लिए RR Tech Labs के 5 अन्य लाइव ऐप्स।',
   },
   supportTitle: {
     en: 'Studio Support & Transparency',

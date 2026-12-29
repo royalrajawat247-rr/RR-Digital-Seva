@@ -298,7 +298,7 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                                 onViewSchemeInDirectory(match.schemeId);
                               }}
                               data-testid={`view-match-btn-${match.schemeId}`}
-                              className="flex-1 h-[32px] px-2 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-slate-200 inline-flex items-center justify-center gap-1 transition-colors"
+                              className="rr-btn-glass flex-1 h-[32px] px-2 rounded-lg text-[11px] font-semibold text-slate-100 inline-flex items-center justify-center gap-1"
                             >
                               <span>{lang === 'hi' ? 'विवरण' : 'Details'}</span>
                               <ArrowRight className="w-3 h-3 text-amber-300" />
@@ -313,7 +313,7 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                                 onSelectSchemeForHelp(match.schemeTitle[lang]);
                               }}
                               data-testid={`help-match-btn-${match.schemeId}`}
-                              className="flex-1 h-[32px] px-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap"
+                              className="rr-btn-primary rr-btn-primary-amber flex-1 h-[32px] px-2 rounded-lg text-white text-[11px] font-bold inline-flex items-center justify-center gap-1 whitespace-nowrap"
                             >
                               <FileText className="w-3 h-3" />
                               <span>{lang === 'hi' ? 'फॉर्म सहायता' : 'Get Help'}</span>
@@ -343,10 +343,8 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                           setAgeRange(opt.id);
                         }}
                         data-testid={`age-option-${opt.id}`}
-                        className={`h-[34px] px-2 rounded-xl border text-[11px] font-medium transition-colors text-center leading-tight truncate ${
-                          ageRange === opt.id
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-md'
-                            : 'bg-black/35 hover:bg-white/10 border-white/12 text-slate-300'
+                        className={`rr-chip-glass h-[34px] px-2 rounded-xl text-[11px] font-medium text-center leading-tight truncate ${
+                          ageRange === opt.id ? 'rr-chip-active' : 'text-slate-300'
                         }`}
                       >
                         {opt.label[lang]}
@@ -370,10 +368,8 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                           setOccupation(opt.id);
                         }}
                         data-testid={`occupation-option-${opt.id}`}
-                        className={`h-[34px] px-2 rounded-xl border text-[11px] font-medium transition-colors text-left leading-tight truncate ${
-                          occupation === opt.id
-                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-md'
-                            : 'bg-black/35 hover:bg-white/10 border-white/12 text-slate-300'
+                        className={`rr-chip-glass h-[34px] px-2 rounded-xl text-[11px] font-medium text-left leading-tight truncate ${
+                          occupation === opt.id ? 'rr-chip-active' : 'text-slate-300'
                         }`}
                       >
                         {opt.label[lang]}
@@ -447,10 +443,8 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                           setSpecialNeed((prev) => (prev === need.id ? '' : need.id));
                         }}
                         data-testid={`need-pill-${need.id}`}
-                        className={`px-2.5 py-1 rounded-lg border text-[10.5px] font-medium transition-colors ${
-                          specialNeed === need.id
-                            ? 'bg-amber-400/25 border-amber-300 text-amber-200 font-semibold'
-                            : 'bg-black/30 hover:bg-white/10 border-white/10 text-slate-300'
+                        className={`rr-chip-glass px-2.5 py-1 rounded-lg text-[10.5px] font-medium ${
+                          specialNeed === need.id ? 'rr-chip-active' : 'text-slate-300'
                         }`}
                       >
                         {need.label[lang]}
@@ -463,9 +457,9 @@ export const EligibilityQuizWidget: React.FC<EligibilityQuizWidgetProps> = ({
                 <button
                   type="submit"
                   data-testid="submit-quiz-btn"
-                  className="w-full h-[40px] px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:brightness-105 active:scale-[0.99] text-slate-950 font-bold text-[12px] flex items-center justify-center gap-1.5 transition-all shadow-[0_0_16px_rgba(245,158,11,0.35)]"
+                  className="rr-btn-primary rr-btn-primary-amber w-full h-[40px] px-3 rounded-xl text-white font-bold text-[12px] flex items-center justify-center gap-1.5"
                 >
-                  <Sparkles className="w-4 h-4 text-slate-950" aria-hidden="true" />
+                  <Sparkles className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   <span>
                     {lang === 'hi'
                       ? 'मेरी पात्र योजनाएं खोजें (एआई विश्लेषण)'

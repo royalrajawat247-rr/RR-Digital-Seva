@@ -414,7 +414,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
                   e.stopPropagation();
                 }}
                 data-testid="open-official-portal-btn"
-                className="h-[34px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold text-[11.5px] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0"
+                className="rr-btn-glass h-[34px] px-3 rounded-lg text-sky-200 font-semibold text-[11.5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <span>{lang === 'hi' ? 'आधिकारिक पोर्टल खोलें' : 'Open Official Portal'}</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -550,7 +550,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
             <button
               type="submit"
               data-testid="email-order-btn"
-              className="w-full h-[38px] px-3 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 font-bold text-[12px] flex items-center justify-center gap-1.5 transition-all shadow-lg whitespace-nowrap"
+              className="rr-btn-primary rr-btn-primary-amber w-full h-[38px] px-3 rounded-xl text-white font-bold text-[12px] flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -562,7 +562,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
               type="button"
               onClick={handleSendWhatsAppOrder}
               data-testid="whatsapp-order-btn"
-              className="w-full h-[38px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-all shadow-lg whitespace-nowrap"
+              className="rr-btn-primary rr-btn-primary-emerald w-full h-[38px] px-3 rounded-xl text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>
@@ -614,7 +614,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
                 <a
                   href={submittedMailto}
                   data-testid="confirmation-mailto-btn"
-                  className="h-[38px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[12px] inline-flex items-center gap-1.5"
+                  className="rr-btn-primary rr-btn-primary-amber h-[38px] px-3 rounded-lg text-white font-semibold text-[12px] inline-flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{lang === 'hi' ? 'ईमेल खोलें' : 'Open Email App'}</span>
@@ -625,7 +625,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
                   href={submittedWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-[38px] px-3 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-[12px] inline-flex items-center gap-1.5"
+                  className="rr-btn-primary rr-btn-primary-emerald h-[38px] px-3 rounded-lg text-white font-semibold text-[12px] inline-flex items-center gap-1.5"
                 >
                   <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{lang === 'hi' ? 'WhatsApp ऑर्डर खोलें' : 'Open WhatsApp'}</span>
@@ -635,7 +635,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
                 type="button"
                 onClick={handleNativeShareRequest}
                 data-testid="share-request-btn"
-                className="h-[38px] px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium text-[12px] inline-flex items-center gap-1.5"
+                className="rr-btn-glass h-[38px] px-3 rounded-lg text-white font-medium text-[12px] inline-flex items-center gap-1.5"
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{lang === 'hi' ? 'अन्य ऐप से शेयर' : 'Share (SMS / Apps)'}</span>
@@ -643,7 +643,7 @@ export const FormAssist: React.FC<FormAssistProps> = ({
               <button
                 type="button"
                 onClick={handleCopySummary}
-                className="h-[38px] px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white font-medium text-[12px] inline-flex items-center gap-1.5"
+                className="rr-btn-glass h-[38px] px-3 rounded-lg text-white font-medium text-[12px] inline-flex items-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>

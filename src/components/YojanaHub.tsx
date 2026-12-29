@@ -197,7 +197,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
                 <p className="text-[11px] font-medium text-amber-300/90">
                   {scheme.categoryLabel[lang]}
                 </p>
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-400/25 text-[9.5px] font-semibold text-emerald-200 shadow-[0_0_8px_rgba(16,185,129,0.18)]">
+                <span className="rr-live-pulse inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-400/35 text-[9.5px] font-semibold text-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
                   <span>{lang === 'hi' ? 'सक्रिय' : 'Live'}</span>
                 </span>
@@ -215,7 +215,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
               onClick={() => handleCopyDocsChecklist(scheme)}
               data-testid={`copy-docs-${scheme.id}`}
               aria-label={`${lang === 'hi' ? 'दस्तावेज़ कॉपी करें' : 'Copy documents for'} ${scheme.title[lang]}`}
-              className="h-[32px] px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1 shrink-0 transition-colors whitespace-nowrap"
+              className="rr-btn-glass h-[32px] px-2.5 rounded-lg text-[11px] font-semibold text-emerald-200 inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
               {docsCopied ? (
                 <>
@@ -285,7 +285,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-[38px] px-3 rounded-xl bg-white/12 hover:bg-white/20 border border-emerald-400/25 hover:border-amber-300/45 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 transition-all whitespace-nowrap shadow-[0_0_12px_rgba(16,185,129,0.12)] hover:shadow-[0_0_16px_rgba(251,191,36,0.22)]"
+                className="rr-btn-glass h-[38px] px-3 rounded-xl text-[12px] font-semibold text-white inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_rgba(52,211,153,0.9)] shrink-0" aria-hidden="true" />
                 <span>{link.label[lang]}</span>
@@ -298,7 +298,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
             <button
               type="button"
               onClick={() => onRequestFormHelp(scheme.title[lang])}
-              className="h-[38px] px-3 rounded-xl bg-white/10 hover:bg-white/15 text-[12px] font-medium text-white transition-colors whitespace-nowrap"
+              className="rr-btn-glass h-[38px] px-3 rounded-xl text-[12px] font-medium text-white whitespace-nowrap"
             >
               {lang === 'hi' ? 'फॉर्म भरवाने में मदद लें →' : 'Request Form Assist →'}
             </button>
@@ -392,10 +392,8 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
               role="tab"
               aria-selected={active}
               onClick={() => setCategory(tab.id)}
-              className={`h-[34px] px-2.5 rounded-xl text-[12px] font-semibold whitespace-nowrap shrink-0 transition-colors border ${
-                active
-                  ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
-                  : 'backdrop-blur-md bg-white/[0.07] text-slate-200 border-white/12 hover:bg-white/15'
+              className={`rr-chip-glass h-[34px] px-2.5 rounded-xl text-[12px] font-semibold whitespace-nowrap shrink-0 ${
+                active ? 'rr-chip-active' : 'text-slate-200'
               }`}
             >
               {tab.label[lang]}
@@ -433,7 +431,7 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
           <button
             type="button"
             onClick={handleResetAllFilters}
-            className="mt-2.5 h-[38px] px-4 rounded-xl bg-amber-400 text-slate-950 text-[12px] font-semibold"
+            className="rr-btn-primary rr-btn-primary-amber mt-2.5 h-[38px] px-4 rounded-xl text-white text-[12px] font-semibold"
           >
             {lang === 'hi' ? 'सभी योजनाएं देखें' : 'Show All Schemes'}
           </button>

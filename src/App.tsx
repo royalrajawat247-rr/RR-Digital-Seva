@@ -5,6 +5,7 @@ import { FormAssist } from './components/FormAssist';
 import { FreeTools } from './components/FreeTools';
 import { LiveBackground } from './components/LiveBackground';
 import { LiveTicker } from './components/LiveTicker';
+import { MagicTapRipple } from './components/MagicTapRipple';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SplashScreen } from './components/SplashScreen';
 import { SupportTab } from './components/SupportTab';
@@ -114,6 +115,7 @@ export default function App() {
       className="min-h-dvh w-full flex flex-col relative overflow-x-hidden bg-transparent text-slate-100"
     >
       <LiveBackground theme={theme} />
+      <MagicTapRipple />
 
       <div className="relative z-10 min-h-dvh w-full flex flex-col">
         <AnimatePresence>

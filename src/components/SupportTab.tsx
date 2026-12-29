@@ -375,7 +375,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                   e.stopPropagation();
                 }}
                 data-testid="join-whatsapp-channel-btn"
-                className="w-full h-[36px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-[12px] inline-flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-950/50 transition-colors"
+                className="rr-btn-primary rr-btn-primary-emerald w-full h-[36px] px-3 rounded-xl text-white font-bold text-[12px] inline-flex items-center justify-center gap-1.5"
               >
                 <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>{lang === 'hi' ? 'WhatsApp चैनल से जुड़ें' : 'Join WhatsApp Channel'}</span>
@@ -390,10 +390,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
             onClick={handleResetChecklists}
             disabled={resetting}
             data-testid="reset-checklists-btn"
-            className={`w-full h-[38px] px-3 rounded-xl border text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
-              resetDone
-                ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
-                : 'bg-white/10 hover:bg-white/15 border-white/15 text-slate-100'
+            className={`rr-btn-glass w-full h-[38px] px-3 rounded-xl text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 ${
+              resetDone ? 'text-emerald-200' : 'text-slate-100'
             }`}
           >
             {resetDone ? (
@@ -446,7 +444,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                   triggerHaptic(preferences.hapticFeedback);
                   setTrackerLabel(preset[lang]);
                 }}
-                className="px-2 py-1 rounded-md bg-black/30 hover:bg-white/15 border border-white/12 text-[10px] font-medium text-slate-200 transition-colors"
+                className="rr-btn-glass px-2 py-1 rounded-md text-[10px] font-medium text-slate-200"
               >
                 + {preset[lang]}
               </button>
@@ -476,7 +474,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
               type="submit"
               disabled={!trackerRefNo.trim()}
               data-testid="tracker-save-btn"
-              className="sm:col-span-2 h-[36px] px-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-45 disabled:pointer-events-none text-slate-950 font-semibold text-[12px] inline-flex items-center justify-center gap-1 transition-colors"
+              className="rr-btn-primary rr-btn-primary-amber sm:col-span-2 h-[36px] px-2.5 rounded-xl disabled:opacity-45 disabled:pointer-events-none text-white font-semibold text-[12px] inline-flex items-center justify-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{lang === 'hi' ? 'सेव' : 'Save'}</span>
@@ -659,8 +657,8 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
             <span>
               {lang === 'hi'
-                ? `डोमेन: ${RR_SITE_URL} · 6 लाइव ऐप्स`
-                : `Domain: ${RR_SITE_URL} · 6 Live Ecosystem Apps`}
+                ? `डोमेन: ${RR_SITE_URL} · 5 अन्य लाइव ऐप्स`
+                : `Domain: ${RR_SITE_URL} · 5 Other Live Ecosystem Apps`}
             </span>
           </div>
         </article>
@@ -693,7 +691,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
               type="button"
               onClick={handleCopyEmail}
               data-testid="copy-email-btn"
-              className="h-[34px] px-2.5 rounded-lg bg-white/12 hover:bg-white/20 text-[11px] font-semibold text-white inline-flex items-center gap-1 shrink-0 transition-colors whitespace-nowrap"
+              className="rr-btn-glass h-[34px] px-2.5 rounded-lg text-[11px] font-semibold text-white inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
               {copiedEmail ? (
                 <>
@@ -715,7 +713,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
               href={buildWhatsAppShareUrl(lang)}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full h-[38px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[12px] flex items-center justify-center gap-1.5 transition-colors shadow-lg"
+              className="rr-btn-primary rr-btn-primary-emerald w-full h-[38px] px-3 rounded-xl text-white font-semibold text-[12px] flex items-center justify-center gap-1.5"
             >
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{lang === 'hi' ? 'WhatsApp पर शेयर करें' : 'Share on WhatsApp'}</span>
@@ -729,7 +727,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                 type="button"
                 onClick={() => setLegalModal('terms')}
                 data-testid="terms-btn"
-                className="w-full h-[38px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                className="rr-btn-glass w-full h-[38px] px-2.5 rounded-xl text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <FileCheck2 className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
                 <span>{lang === 'hi' ? 'सेवा की शर्तें' : 'Terms of Service'}</span>
@@ -739,7 +737,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
                 type="button"
                 onClick={() => setLegalModal('privacy')}
                 data-testid="privacy-btn"
-                className="w-full h-[38px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                className="rr-btn-glass w-full h-[38px] px-2.5 rounded-xl text-slate-100 font-semibold text-[11px] flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
                 <span>{lang === 'hi' ? 'गोपनीयता नीति' : 'Privacy Policy'}</span>
@@ -849,7 +847,7 @@ export const SupportTab: React.FC<SupportTabProps> = ({
         </div>
       </section>
 
-      {/* BOX 2: OUR ECOSYSTEM LIVE APPS (6 / 6 LIVE) */}
+      {/* BOX 2: OUR ECOSYSTEM LIVE APPS (5 / 5 LIVE) */}
       <section
         data-testid="ecosystem-live-apps-box"
         className="rr-glass-card rounded-2xl backdrop-blur-xl bg-black/80 border border-white/15 p-3.5 space-y-3 shadow-xl"
@@ -865,9 +863,9 @@ export const SupportTab: React.FC<SupportTabProps> = ({
           </div>
           <span
             data-testid="ecosystem-live-badge"
-            className="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.25)] shrink-0"
+            className="rr-live-pulse px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200 shrink-0"
           >
-            6 / 6 Live
+            5 / 5 Live
           </span>
         </div>
 

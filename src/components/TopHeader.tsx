@@ -149,7 +149,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="pointer-events-none absolute right-3 sm:right-5 top-[calc(100%+6px)] z-50 px-2.5 py-1 rounded-full bg-black/92 backdrop-blur-xl border border-white/20 text-[11px] font-semibold text-slate-100 inline-flex items-center gap-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.9)]"
+              className="rr-toast-amoled pointer-events-none absolute right-3 sm:right-5 top-[calc(100%+6px)] z-50 px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-100 inline-flex items-center gap-1.5"
             >
               <span
                 className="w-2 h-2 rounded-full shrink-0"
