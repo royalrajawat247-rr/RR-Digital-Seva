@@ -27,6 +27,7 @@ import {
   loadLocalStorageSnapshot,
   persistOfflineCache,
 } from '../utils/offlineCache';
+import { DocumentChecklistCard } from './DocumentChecklistCard';
 import { EligibilityQuizWidget } from './EligibilityQuizWidget';
 
 interface YojanaHubProps {
@@ -106,6 +107,10 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
     setQuery('');
     setActiveQuizFilter(null);
     saveQuizFilterActive(null);
+  };
+
+  const toggleChecklistDoc = (docId: string) => {
+    setCheckedDocs((prev) => ({ ...prev, [docId]: !prev[docId] }));
   };
 
   const toggleSteps = (schemeId: string) => {
@@ -454,6 +459,13 @@ export const YojanaHub: React.FC<YojanaHubProps> = ({ lang, onRequestFormHelp })
           </AnimatePresence>
         </motion.div>
       )}
+
+      {/* Compact 4-Document Checklist with Printable / Save PDF Slip Formatter */}
+      <DocumentChecklistCard
+        lang={lang}
+        checkedDocs={checkedDocs}
+        onToggleDoc={toggleChecklistDoc}
+      />
     </div>
   );
 };

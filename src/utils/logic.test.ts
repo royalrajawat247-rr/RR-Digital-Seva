@@ -40,6 +40,10 @@ import {
   normalizeCachedSchemes,
   persistOfflineCache,
 } from './offlineCache';
+import {
+  buildPrintableDocumentChecklistHtml,
+  formatDocumentChecklistSlipText,
+} from './documentChecklistSlip';
 import { buildAppSharePayload, buildAssistanceSharePayload } from './webShare';
 
 test('cycleTheme rotates smoothly through cosmic -> leaves -> amoled -> cosmic', () => {
@@ -402,4 +406,27 @@ test('enforces clean scheme catalog, 6/6 apps, updated social URLs, and clearRRL
   const count = clearRRLocalStorage(fakeStorage);
   assert.equal(count, RR_LOCAL_STORAGE_KEYS.length);
   assert.equal(removed.length, RR_LOCAL_STORAGE_KEYS.length);
+});
+
+test('documentChecklistSlip formats bilingual text slip and HTML-escaped printable summary', () => {
+  const checked = { aadhaar: true, voter: false, bank: true, family: false };
+  const fixedTs = 1734250000000;
+
+  const enText = formatDocumentChecklistSlipText(checked, 'en', fixedTs, 'Aarav <Test>');
+  assert.ok(enText.includes('2/4 Ready'));
+  assert.ok(enText.includes('[VERIFIED] Aadhaar Card'));
+  assert.ok(enText.includes('[PENDING] Voter ID (EPIC)'));
+  assert.ok(enText.includes('Aarav <Test>'));
+
+  const hiText = formatDocumentChecklistSlipText(checked, 'hi', fixedTs, 'आरव');
+  assert.ok(hiText.includes('2/4'));
+  assert.ok(hiText.includes('सत्यापित'));
+  assert.ok(hiText.includes('लंबित'));
+
+  const html = buildPrintableDocumentChecklistHtml(checked, 'en', fixedTs, 'Aarav <Test>');
+  assert.ok(html.includes('Aarav &lt;Test&gt;'));
+  assert.ok(!html.includes('Aarav <Test>'));
+  assert.ok(html.includes('Verified ✓'));
+  assert.ok(html.includes('Pending'));
+  assert.ok(html.includes('2/4 Verified'));
 });
