@@ -1,108 +1,107 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <radialGradient id="rimGlow" cx="50%" cy="46%" r="42%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16" />
-      <stop offset="55%" stop-color="#C084FC" stop-opacity="0.1" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="cyanRim" x1="116" y1="100" x2="256" y2="396" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95" />
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.35" />
-      <stop offset="100%" stop-color="#C084FC" stop-opacity="0.2" />
-    </linearGradient>
-    <linearGradient id="purpleRim" x1="396" y1="100" x2="256" y2="396" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.95" />
-      <stop offset="55%" stop-color="#C084FC" stop-opacity="0.38" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.2" />
-    </linearGradient>
-    <linearGradient id="goldBevel" x1="138" y1="98" x2="374" y2="412" gradientUnits="userSpaceOnUse">
+    <linearGradient id="goldBevel" x1="128" y1="100" x2="384" y2="412" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF3C7" />
-      <stop offset="28%" stop-color="#F5C542" />
-      <stop offset="58%" stop-color="#D99B26" />
-      <stop offset="85%" stop-color="#FDE68A" />
+      <stop offset="30%" stop-color="#F5C542" />
+      <stop offset="62%" stop-color="#C98F1E" />
+      <stop offset="100%" stop-color="#FDE68A" />
+    </linearGradient>
+    <linearGradient id="goldArch" x1="144" y1="104" x2="368" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="45%" stop-color="#E5B64C" />
       <stop offset="100%" stop-color="#9A6B16" />
     </linearGradient>
-    <linearGradient id="goldFace" x1="160" y1="140" x2="352" y2="380" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#271F10" />
-      <stop offset="45%" stop-color="#17130B" />
-      <stop offset="100%" stop-color="#0D0A06" />
+    <linearGradient id="cyanRim" x1="140" y1="120" x2="372" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.88" />
+      <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.82" />
     </linearGradient>
-    <linearGradient id="folderTab" x1="156" y1="126" x2="356" y2="230" gradientUnits="userSpaceOnUse">
+    <linearGradient id="ledgerLeft" x1="186" y1="268" x2="256" y2="364" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="65%" stop-color="#D9A33A" />
+      <stop offset="100%" stop-color="#8C6014" />
+    </linearGradient>
+    <linearGradient id="ledgerRight" x1="326" y1="268" x2="256" y2="364" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FDE68A" />
-      <stop offset="48%" stop-color="#C98F1E" />
-      <stop offset="100%" stop-color="#6B480C" />
+      <stop offset="65%" stop-color="#B98223" />
+      <stop offset="100%" stop-color="#7A5210" />
     </linearGradient>
+    <radialGradient id="sealGrad" cx="45%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="52%" stop-color="#D99B26" />
+      <stop offset="100%" stop-color="#784E0E" />
+    </radialGradient>
   </defs>
 
   <!-- Pure AMOLED Black base -->
   <rect width="512" height="512" fill="#000000" />
 
-  <!-- Subtle rim glow strictly inside safe zone -->
-  <circle cx="256" cy="256" r="184" fill="url(#rimGlow)" />
-
-  <!-- Outer cyan / purple rim light shield outline (inside central 72% safe zone: y=94..414, x=118..394) -->
+  <!-- Symmetrical Classical Pillared Archway (strictly inside central 72% safe zone) -->
+  <!-- Outer & inner arch with subtle cyan rim lighting -->
   <path
-    d="M256 96 L380 144 C384 146 386 150 386 154 V252 C386 326 336 379 256 412 C176 379 126 326 126 252 V154 C126 150 128 146 132 144 Z"
-    fill="none"
-    stroke="url(#cyanRim)"
-    stroke-width="3.5"
-    stroke-opacity="0.7"
+    d="M150 232 C150 156 196 108 256 108 C316 108 362 156 362 232"
+    stroke="url(#goldArch)"
+    stroke-width="26"
+    stroke-linecap="round"
   />
   <path
-    d="M256 96 L380 144 C384 146 386 150 386 154 V252 C386 326 336 379 256 412"
-    fill="none"
-    stroke="url(#purpleRim)"
-    stroke-width="3.5"
-    stroke-opacity="0.85"
+    d="M150 232 C150 156 196 108 256 108 C316 108 362 156 362 232"
+    stroke="#FEF3C7"
+    stroke-width="4"
+    stroke-opacity="0.55"
+    stroke-linecap="round"
+  />
+  <path
+    d="M164 232 C164 166 204 123 256 123 C308 123 348 166 348 232"
+    stroke="#38BDF8"
+    stroke-width="2.5"
+    stroke-opacity="0.72"
     stroke-linecap="round"
   />
 
-  <!-- Main beveled brushed-gold shield -->
+  <!-- Left Pillar -->
+  <rect x="128" y="226" width="48" height="10" rx="3" fill="url(#goldBevel)" />
+  <rect x="136" y="236" width="32" height="148" rx="4" fill="url(#goldBevel)" />
+  <line x1="145" y1="246" x2="145" y2="374" stroke="#6E4A10" stroke-width="2.5" stroke-opacity="0.6" />
+  <line x1="159" y1="246" x2="159" y2="374" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.55" />
+  <rect x="124" y="384" width="56" height="12" rx="3" fill="url(#goldBevel)" />
+
+  <!-- Right Pillar -->
+  <rect x="336" y="226" width="48" height="10" rx="3" fill="url(#goldBevel)" />
+  <rect x="344" y="236" width="32" height="148" rx="4" fill="url(#goldBevel)" />
+  <line x1="353" y1="246" x2="353" y2="374" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.55" />
+  <line x1="367" y1="246" x2="367" y2="374" stroke="#6E4A10" stroke-width="2.5" stroke-opacity="0.6" />
+  <rect x="332" y="384" width="56" height="12" rx="3" fill="url(#goldBevel)" />
+
+  <!-- Symmetrical Golden Rosette Seal Medallion -->
+  <circle cx="256" cy="206" r="24" fill="url(#sealGrad)" stroke="#FEF3C7" stroke-width="1.5" stroke-opacity="0.7" />
+  <circle cx="256" cy="206" r="17" fill="none" stroke="#6B440B" stroke-width="1.2" stroke-opacity="0.65" />
+  <g stroke="#FEF3C7" stroke-width="2" stroke-linecap="round" stroke-opacity="0.82">
+    <line x1="256" y1="192" x2="256" y2="220" />
+    <line x1="242" y1="206" x2="270" y2="206" />
+    <line x1="246" y1="196" x2="266" y2="216" />
+    <line x1="266" y1="196" x2="246" y2="216" />
+  </g>
+  <circle cx="256" cy="206" r="4" fill="#FEF3C7" />
+
+  <!-- Open Official Ledger / Document Folder -->
   <path
-    d="M256 108 L368 152 V250 C368 317 324 366 256 396 C188 366 144 317 144 250 V152 Z"
-    fill="url(#goldFace)"
-    stroke="url(#goldBevel)"
-    stroke-width="10"
+    d="M188 274 C216 274 238 282 256 294 L256 374 C238 362 216 356 188 356 Z"
+    fill="url(#ledgerLeft)"
+    stroke="#FEF3C7"
+    stroke-opacity="0.45"
+    stroke-width="1.5"
     stroke-linejoin="round"
   />
-
-  <!-- Inner hairline geometric bevel -->
   <path
-    d="M256 126 L352 164 V248 C352 306 314 349 256 376 C198 349 160 306 160 248 V164 Z"
-    fill="none"
-    stroke="#F5C542"
-    stroke-opacity="0.38"
-    stroke-width="2"
+    d="M324 274 C296 274 274 282 256 294 L256 374 C274 362 296 356 324 356 Z"
+    fill="url(#ledgerRight)"
+    stroke="#38BDF8"
+    stroke-opacity="0.35"
+    stroke-width="1.5"
+    stroke-linejoin="round"
   />
-
-  <!-- Official folder/vault box tab and body inside shield -->
-  <path
-    d="M192 204 C192 197 197 192 204 192 H234 L248 206 H308 C315 206 320 211 320 218 V232 H192 Z"
-    fill="url(#folderTab)"
-    fill-opacity="0.92"
-  />
-  <rect
-    x="186"
-    y="224"
-    width="140"
-    height="86"
-    rx="12"
-    fill="url(#goldBevel)"
-    stroke="#FEF3C7"
-    stroke-opacity="0.55"
-    stroke-width="2"
-  />
-
-  <!-- Recessed metallic vault plate & geometric seal lines -->
-  <rect x="200" y="238" width="112" height="58" rx="7" fill="#17120A" fill-opacity="0.88" stroke="#9A6B16" stroke-width="1.5" />
-  <path d="M214 256 H274" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" stroke-opacity="0.85" />
-  <path d="M214 270 H298" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7" />
-  <path d="M214 282 H262" stroke="#C084FC" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.72" />
-
-  <!-- Subtle beveled vault diamond latch (no plus sign, no govt emblem) -->
-  <path d="M292 251 L301 256 L292 261 L283 256 Z" fill="#F5C542" stroke="#FEF3C7" stroke-width="1" />
-
-  <!-- Bottom geometric shield chevron accents -->
-  <path d="M222 332 L256 348 L290 332" fill="none" stroke="url(#goldBevel)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M238 348 L256 357 L274 348" fill="none" stroke="#38BDF8" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Ledger spine & page edges -->
+  <line x1="256" y1="294" x2="256" y2="376" stroke="#4D3208" stroke-width="3" />
+  <path d="M184 361 C212 361 236 367 256 380 C276 367 300 361 328 361" fill="none" stroke="url(#cyanRim)" stroke-width="2.5" stroke-linecap="round" />
 </svg>

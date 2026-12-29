@@ -93,21 +93,23 @@
 }
 
 .rr-glass-card {
+  will-change: transform, border-color, box-shadow;
   transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 260ms ease,
-    box-shadow 260ms ease;
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rr-glass-glow {
+  will-change: border-color, box-shadow;
   transition:
-    border-color 260ms ease,
-    box-shadow 260ms ease;
+    border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .rr-glass-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     animation: rr-border-glow 3.6s ease-in-out infinite alternate;
   }
 

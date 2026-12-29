@@ -38,7 +38,7 @@ const PWA_MANIFEST = {
 };
 
 const DEV_SW_SCRIPT = `
-const CACHE_NAME = 'rr-digital-seva-dev-v3';
+const CACHE_NAME = 'rr-digital-seva-dev-v4';
 const APP_SHELL_URLS = [
   '/',
   '/index.html',

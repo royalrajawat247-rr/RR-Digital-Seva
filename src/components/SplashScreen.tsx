@@ -43,9 +43,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
   return (
     <motion.div
       data-testid="splash-screen"
-      role="button"
-      tabIndex={0}
-      aria-label="Skip intro"
+      role="presentation"
       onClick={dismiss}
       onKeyDown={handleKeyDown}
       initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 1 }}
@@ -55,7 +53,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
         paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
-      className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-between px-5 select-none cursor-pointer overflow-hidden focus:outline-none"
+      className="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-between px-5 select-none overflow-hidden focus:outline-none"
     >
       {/* Subtle GPU-light radial aura behind emblem */}
       <div
@@ -63,31 +61,34 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.12) 0%, rgba(192, 132, 252, 0.08) 28%, rgba(0, 0, 0, 0) 62%)',
+            'radial-gradient(circle at 50% 41%, rgba(56, 189, 248, 0.12) 0%, rgba(251, 191, 36, 0.06) 24%, rgba(0, 0, 0, 0) 58%)',
         }}
       />
 
       {/* Top spacer to keep emblem visually centered */}
       <div className="h-4 shrink-0" aria-hidden="true" />
 
-      {/* Center Emblem, Title & Smoked-Glass Summary Box */}
-      <div className="relative z-10 flex flex-col items-center gap-4 w-full max-w-sm text-center">
+      {/* Center Emblem (seamlessly blended on AMOLED #000000, zero inner border box), Title & Summary */}
+      <div className="relative z-10 flex flex-col items-center gap-3.5 w-full max-w-sm text-center">
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.88, y: 10 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={
             shouldReduceMotion
               ? { duration: 0.1 }
-              : { type: 'spring', stiffness: 320, damping: 24, mass: 0.9 }
+              : { type: 'spring', stiffness: 300, damping: 24, mass: 0.9 }
           }
-          className="rounded-3xl bg-white/[0.04] backdrop-blur-xl border border-white/15 p-3 shadow-[0_0_48px_rgba(56,189,248,0.14),0_0_64px_rgba(192,132,252,0.12),inset_0_1px_0_rgba(255,255,255,0.12)]"
+          className="flex items-center justify-center"
         >
           <img
             src="/splash-emblem.png"
             alt="RR Digital Seva emblem"
-            width={128}
-            height={128}
-            className="w-28 h-28 sm:w-32 sm:h-32 object-contain block"
+            width={168}
+            height={168}
+            className="w-36 h-36 sm:w-44 sm:h-44 object-contain block mix-blend-lighten select-none"
+            style={{
+              filter: 'drop-shadow(0 0 28px rgba(56, 189, 248, 0.18)) drop-shadow(0 8px 24px rgba(245, 197, 66, 0.14))',
+            }}
             draggable={false}
           />
         </motion.div>
@@ -120,10 +121,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
             </p>
           ))}
         </motion.div>
-
-        <p className="text-[10.5px] text-slate-500 tracking-wide">
-          Tap anywhere to skip
-        </p>
       </div>
 
       {/* Bottom Brand Footer pinned above safe-area-inset-bottom */}
