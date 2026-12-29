@@ -3,19 +3,22 @@ import { APP_URLS } from '../utils/links';
 
 export const THEME_META: Record<
   'cosmic' | 'leaves' | 'amoled',
-  { label: BilingualText; accentHex: string }
+  { index: 1 | 2 | 3; label: BilingualText; accentHex: string }
 > = {
   cosmic: {
-    label: { en: 'Cosmic 3D Universe', hi: 'कॉस्मिक 3D ब्रह्मांड' },
-    accentHex: '#f59e0b',
+    index: 1,
+    label: { en: 'Rotating Brahmand', hi: 'घूमता ब्रह्मांड' },
+    accentHex: '#38BDF8',
   },
   leaves: {
-    label: { en: 'Emerald & Gold Leaves', hi: 'पन्ना और स्वर्ण पत्तियाँ' },
-    accentHex: '#10b981',
+    index: 2,
+    label: { en: '3D Falling Leaves', hi: '3D झरती पत्तियाँ' },
+    accentHex: '#34D399',
   },
   amoled: {
-    label: { en: 'Pure AMOLED Neon Purple', hi: 'प्योर AMOLED नियॉन पर्पल' },
-    accentHex: '#a855f7',
+    index: 3,
+    label: { en: '3D Emblem & Grid', hi: '3D चिह्न व ग्रिड' },
+    accentHex: '#C084FC',
   },
 };
 
@@ -278,13 +281,55 @@ export const SCHEMES: SchemeItem[] = [
   },
 ];
 
-export const FORM_SERVICE_OPTIONS: Array<{ id: string; fee: string; label: BilingualText }> = [
-  { id: 'surya-mudra', fee: '₹49', label: { en: 'PM Surya Ghar / Mudra Loan Application', hi: 'पीएम सूर्य घर / मुद्रा लोन आवेदन' } },
-  { id: 'sarkari-exam', fee: '₹49', label: { en: 'Sarkari Exam / OTR / Admit Card Form', hi: 'सरकारी परीक्षा / OTR / एडमिट कार्ड फॉर्म' } },
-  { id: 'ayushman-kisan', fee: '₹49', label: { en: 'Ayushman Card / PM-Kisan e-KYC', hi: 'आयुष्मान कार्ड / पीएम-किसान ई-केवाईसी' } },
-  { id: 'edistrict-family', fee: '₹79', label: { en: 'UP Income / Caste / Domicile Certificate', hi: 'यूपी आय / जाति / निवास प्रमाण पत्र' } },
-  { id: 'rto-challan', fee: '₹79', label: { en: 'RTO Driving Licence / RC / Challan Help', hi: 'आरटीओ ड्राइविंग लाइसेंस / आरसी / चालान' } },
-  { id: 'id-cards', fee: '₹99', label: { en: 'New PAN / Voter ID / Resume + PDF Pack', hi: 'नया पैन / वोटर आईडी / रिज्यूमे + PDF पैक' } },
+export const FORM_SERVICE_OPTIONS: Array<{
+  id: string;
+  fee: string;
+  portalUrl: string;
+  portalLabel: string;
+  label: BilingualText;
+}> = [
+  {
+    id: 'surya-mudra',
+    fee: '₹49',
+    portalUrl: ['https:/', 'pmsuryaghar.gov.in', ''].join('/'),
+    portalLabel: 'pmsuryaghar.gov.in',
+    label: { en: 'PM Surya Ghar / Mudra Loan Application', hi: 'पीएम सूर्य घर / मुद्रा लोन आवेदन' },
+  },
+  {
+    id: 'sarkari-exam',
+    fee: '₹49',
+    portalUrl: ['https:/', 'upsssc.gov.in', ''].join('/'),
+    portalLabel: 'upsssc.gov.in',
+    label: { en: 'Sarkari Exam / OTR / Admit Card Form', hi: 'सरकारी परीक्षा / OTR / एडमिट कार्ड फॉर्म' },
+  },
+  {
+    id: 'ayushman-kisan',
+    fee: '₹49',
+    portalUrl: ['https:/', 'beneficiary.nha.gov.in', ''].join('/'),
+    portalLabel: 'beneficiary.nha.gov.in',
+    label: { en: 'Ayushman Card / PM-Kisan e-KYC', hi: 'आयुष्मान कार्ड / पीएम-किसान ई-केवाईसी' },
+  },
+  {
+    id: 'edistrict-family',
+    fee: '₹79',
+    portalUrl: ['https:/', 'edistrict.up.gov.in', ''].join('/'),
+    portalLabel: 'edistrict.up.gov.in',
+    label: { en: 'UP Income / Caste / Domicile Certificate', hi: 'यूपी आय / जाति / निवास प्रमाण पत्र' },
+  },
+  {
+    id: 'rto-challan',
+    fee: '₹79',
+    portalUrl: ['https:/', 'parivahan.gov.in', ''].join('/'),
+    portalLabel: 'parivahan.gov.in',
+    label: { en: 'RTO Driving Licence / RC / Challan Help', hi: 'आरटीओ ड्राइविंग लाइसेंस / आरसी / चालान' },
+  },
+  {
+    id: 'id-cards',
+    fee: '₹99',
+    portalUrl: ['https:/', 'voters.eci.gov.in', ''].join('/'),
+    portalLabel: 'voters.eci.gov.in',
+    label: { en: 'New PAN / Voter ID / Resume + PDF Pack', hi: 'नया पैन / वोटर आईडी / रिज्यूमे + PDF पैक' },
+  },
 ];
 
 export const FREE_TOOLS: FreeToolApp[] = [

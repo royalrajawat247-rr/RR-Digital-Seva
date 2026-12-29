@@ -216,3 +216,237 @@ export function buildPrintableDocumentChecklistHtml(
 </body>
 </html>`;
 }
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export async function downloadDocumentChecklistSlip(
+  checkedDocs: Record<string, boolean>,
+  lang: Language,
+  generatedAt = Date.now(),
+  applicantName = ''
+): Promise<'png' | 'html'> {
+  const summary = buildDocumentChecklistSummary(checkedDocs, lang, generatedAt, applicantName);
+  const formattedDate = new Date(summary.generatedAt).toLocaleString(
+    lang === 'hi' ? 'hi-IN' : 'en-IN',
+    { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+  );
+  const cleanName = applicantName.trim();
+  const baseName = `rr-4-document-slip-${summary.code.toLowerCase()}`;
+
+  // Attempt high-contrast PNG checklist slip via Canvas (works smoothly on Android Chrome even if print() is blocked)
+  if (typeof document !== 'undefined') {
+    try {
+      const width = 900;
+      const height = cleanName ? 780 : 720;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      if (ctx && typeof canvas.toBlob === 'function') {
+        // Pure AMOLED crisp white-slip outer card on dark subtle margin
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, width, height);
+
+        const pad = 28;
+        const cardX = pad;
+        const cardY = pad;
+        const cardW = width - pad * 2;
+        const cardH = height - pad * 2;
+
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 20);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        // Top vibrant accent bar
+        const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY);
+        grad.addColorStop(0, '#38BDF8');
+        grad.addColorStop(0.35, '#C084FC');
+        grad.addColorStop(0.68, '#FB923C');
+        grad.addColorStop(1, '#34D399');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cardX + 2, cardY + 2, cardW - 4, 12);
+
+        // Header
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+        ctx.fillText('RR Digital Seva • RR Tech Labs', cardX + 34, cardY + 68);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 18px system-ui, -apple-system, sans-serif';
+        ctx.fillText(
+          lang === 'hi'
+            ? '4-दस्तावेज़ सत्यापन स्लिप (स्व-सत्यापित)'
+            : '4-Document Readiness Slip (Self-Verified)',
+          cardX + 34,
+          cardY + 98
+        );
+
+        // Reference code pill
+        ctx.font = 'bold 17px monospace';
+        const codeW = ctx.measureText(summary.code).width + 26;
+        drawRoundedRect(ctx, cardX + cardW - codeW - 34, cardY + 42, codeW, 38, 8);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(summary.code, cardX + cardW - codeW - 21, cardY + 67);
+
+        // Dashed divider
+        ctx.save();
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cardX + 34, cardY + 122);
+        ctx.lineTo(cardX + cardW - 34, cardY + 122);
+        ctx.stroke();
+        ctx.restore();
+
+        // Meta row
+        let cursorY = cardY + 158;
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+        ctx.fillText(lang === 'hi' ? 'तैयारी स्थिति' : 'READINESS STATUS', cardX + 34, cursorY);
+        ctx.fillText(lang === 'hi' ? 'दिनांक व समय' : 'GENERATED ON', cardX + 430, cursorY);
+
+        cursorY += 28;
+        ctx.fillStyle = summary.verifiedCount === summary.totalCount ? '#059669' : '#b45309';
+        ctx.font = 'bold 23px system-ui, -apple-system, sans-serif';
+        ctx.fillText(
+          `${summary.verifiedCount}/${summary.totalCount} ${lang === 'hi' ? 'दस्तावेज़ तैयार' : 'Ready'}`,
+          cardX + 34,
+          cursorY
+        );
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px system-ui, -apple-system, sans-serif';
+        ctx.fillText(formattedDate, cardX + 430, cursorY);
+
+        if (cleanName) {
+          cursorY += 40;
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+          ctx.fillText(lang === 'hi' ? 'आवेदक नाम' : 'APPLICANT NAME', cardX + 34, cursorY);
+          cursorY += 26;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 21px system-ui, -apple-system, sans-serif';
+          ctx.fillText(cleanName.slice(0, 48), cardX + 34, cursorY);
+        }
+
+        // Document rows
+        cursorY += 38;
+        for (let i = 0; i < summary.items.length; i++) {
+          const item = summary.items[i];
+          const rowH = 82;
+          drawRoundedRect(ctx, cardX + 34, cursorY, cardW - 68, rowH, 12);
+          ctx.fillStyle = item.verified ? '#ecfdf5' : '#fffbeb';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = item.verified ? '#6ee7b7' : '#fcd34d';
+          ctx.stroke();
+
+          // Check badge circle
+          ctx.beginPath();
+          ctx.arc(cardX + 68, cursorY + rowH / 2, 18, 0, Math.PI * 2);
+          ctx.fillStyle = item.verified ? '#10b981' : '#f59e0b';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 20px system-ui, sans-serif';
+          ctx.fillText(item.verified ? '✓' : '!', cardX + 61, cursorY + rowH / 2 + 7);
+
+          // Text
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${i + 1}. ${item.label}`, cardX + 102, cursorY + 34);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = '500 16px system-ui, -apple-system, sans-serif';
+          ctx.fillText(item.hint, cardX + 102, cursorY + 60);
+
+          // Status badge
+          const statusLabel = item.verified
+            ? lang === 'hi'
+              ? 'सत्यापित ✓'
+              : 'VERIFIED ✓'
+            : lang === 'hi'
+              ? 'लंबित'
+              : 'PENDING';
+          ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+          const sw = ctx.measureText(statusLabel).width + 24;
+          drawRoundedRect(ctx, cardX + cardW - 34 - sw - 16, cursorY + 23, sw, 36, 8);
+          ctx.fillStyle = item.verified ? '#065f46' : '#92400e';
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(statusLabel, cardX + cardW - 34 - sw - 4, cursorY + 47);
+
+          cursorY += rowH + 14;
+        }
+
+        // Footer note
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 14px system-ui, -apple-system, sans-serif';
+        ctx.fillText(
+          lang === 'hi'
+            ? 'यह डिवाइस पर तैयार स्व-सत्यापन स्लिप है (सरकारी रसीद नहीं)। RR Digital Seva • RR Tech Labs'
+            : 'Self-verified checklist slip generated locally (not a govt receipt). RR Digital Seva • RR Tech Labs',
+          cardX + 34,
+          cardY + cardH - 36
+        );
+
+        const pngBlob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob((blob) => resolve(blob), 'image/png')
+        );
+        if (pngBlob) {
+          triggerBlobDownload(pngBlob, `${baseName}.png`);
+          return 'png';
+        }
+      }
+    } catch {
+      // Fall through to HTML slip download
+    }
+  }
+
+  // Fallback: always-downloadable HTML slip
+  const html = buildPrintableDocumentChecklistHtml(
+    checkedDocs,
+    lang,
+    summary.generatedAt,
+    applicantName
+  );
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  triggerBlobDownload(blob, `${baseName}.html`);
+  return 'html';
+}

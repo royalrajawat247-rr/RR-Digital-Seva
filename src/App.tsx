@@ -38,9 +38,9 @@ export default function App() {
     try {
       const saved = localStorage.getItem(THEME_KEY);
       if (saved === 'cosmic' || saved === 'leaves' || saved === 'amoled') return saved;
-      return 'amoled';
+      return 'cosmic';
     } catch {
-      return 'amoled';
+      return 'cosmic';
     }
   });
 
@@ -111,68 +111,70 @@ export default function App() {
   return (
     <div
       data-testid="app-shell"
-      className="min-h-dvh w-full flex flex-col relative overflow-x-hidden bg-black text-slate-100"
+      className="min-h-dvh w-full flex flex-col relative overflow-x-hidden bg-transparent text-slate-100"
     >
-      <AnimatePresence>
-        {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
-      </AnimatePresence>
-
       <LiveBackground theme={theme} />
 
-      <TopHeader
-        lang={lang}
-        onToggleLang={handleToggleLang}
-        theme={theme}
-        onCycleTheme={handleCycleTheme}
-      />
-
-      <LiveTicker lang={lang} />
-
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 pb-20 overflow-x-hidden">
-        <AnimatePresence mode="wait" initial={false} custom={direction}>
-          <motion.div
-            key={activeTab}
-            custom={direction}
-            initial={
-              shouldReduceMotion
-                ? false
-                : { opacity: 0, x: direction * 20 }
-            }
-            animate={{ opacity: 1, x: 0 }}
-            exit={
-              shouldReduceMotion
-                ? undefined
-                : { opacity: 0, x: direction * -20 }
-            }
-            transition={{
-              duration: shouldReduceMotion ? 0 : 0.2,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          >
-            {activeTab === 'yojana' && (
-              <YojanaHub lang={lang} onRequestFormHelp={handleRequestFormHelp} />
-            )}
-            {activeTab === 'form' && (
-              <FormAssist
-                lang={lang}
-                initialServiceHint={formHint}
-                hapticEnabled={preferences.hapticFeedback}
-              />
-            )}
-            {activeTab === 'tools' && <FreeTools lang={lang} />}
-            {activeTab === 'support' && (
-              <SupportTab
-                lang={lang}
-                preferences={preferences}
-                onUpdatePreferences={setPreferences}
-              />
-            )}
-          </motion.div>
+      <div className="relative z-10 min-h-dvh w-full flex flex-col">
+        <AnimatePresence>
+          {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
         </AnimatePresence>
-      </main>
 
-      <OfflineIndicator lang={lang} />
-      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} lang={lang} />
+        <TopHeader
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          theme={theme}
+          onCycleTheme={handleCycleTheme}
+        />
+
+        <LiveTicker lang={lang} />
+
+        <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 lg:px-8 pt-2.5 pb-20 overflow-x-hidden">
+          <AnimatePresence mode="wait" initial={false} custom={direction}>
+            <motion.div
+              key={activeTab}
+              custom={direction}
+              initial={
+                shouldReduceMotion
+                  ? false
+                  : { opacity: 0, x: direction * 20 }
+              }
+              animate={{ opacity: 1, x: 0 }}
+              exit={
+                shouldReduceMotion
+                  ? undefined
+                  : { opacity: 0, x: direction * -20 }
+              }
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.2,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+            >
+              {activeTab === 'yojana' && (
+                <YojanaHub lang={lang} onRequestFormHelp={handleRequestFormHelp} />
+              )}
+              {activeTab === 'form' && (
+                <FormAssist
+                  lang={lang}
+                  initialServiceHint={formHint}
+                  hapticEnabled={preferences.hapticFeedback}
+                />
+              )}
+              {activeTab === 'tools' && <FreeTools lang={lang} />}
+              {activeTab === 'support' && (
+                <SupportTab
+                  lang={lang}
+                  preferences={preferences}
+                  onUpdatePreferences={setPreferences}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+
+        <OfflineIndicator lang={lang} />
+        <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} lang={lang} />
+      </div>
     </div>
   );
 }

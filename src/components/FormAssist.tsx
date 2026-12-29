@@ -1,13 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   BadgeCheck,
-  Check,
   CheckCircle2,
   ChevronDown,
   ClipboardList,
   Clock,
   Copy,
+  ExternalLink,
   FileCheck,
   Lock,
   Mail,
@@ -112,31 +112,10 @@ export const FormAssist: React.FC<FormAssistProps> = ({
   const [orderLedger, setOrderLedger] = useState<FormOrderLedgerEntry[]>(() =>
     loadFormOrderLedger()
   );
-  const [serviceMenuOpen, setServiceMenuOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!serviceMenuOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setServiceMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setServiceMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [serviceMenuOpen]);
 
   const selectedService =
     FORM_SERVICE_OPTIONS.find((s) => s.id === values.serviceId) ?? FORM_SERVICE_OPTIONS[0];
+  const selectedPortalUrl = selectedService.portalUrl;
 
   const handleFieldChange = (field: keyof FormAssistValues, nextValue: string) => {
     const updated = { ...values, [field]: nextValue };
@@ -371,79 +350,76 @@ export const FormAssist: React.FC<FormAssistProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-2.5">
-          <div ref={dropdownRef} className="relative">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <label id="assist-service-label" className="block text-[11px] font-semibold text-slate-200">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="assist-service" className="block text-[11px] font-semibold text-slate-200">
                 {lang === 'hi' ? 'सेवा चुनें *' : 'Choose Service *'}
               </label>
               <span
                 data-testid="selected-service-fee"
-                className="text-[11px] font-bold text-amber-300 tabular-nums"
+                className="px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-300/35 text-[11px] font-bold text-amber-300 tabular-nums"
               >
                 {lang === 'hi' ? `सेवा शुल्क: ${selectedService.fee}` : `Service Fee: ${selectedService.fee}`}
               </span>
             </div>
-            <button
-              id="assist-service"
-              type="button"
-              data-testid="assist-service-trigger"
-              aria-haspopup="listbox"
-              aria-expanded={serviceMenuOpen}
-              aria-labelledby="assist-service-label assist-service"
-              onClick={() => setServiceMenuOpen((prev) => !prev)}
-              className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-black border border-white/20 hover:border-amber-300/45 text-[12px] text-slate-100 flex items-center justify-between gap-2 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400"
-            >
-              <span className="truncate font-medium">
-                {selectedService.label[lang]} — {selectedService.fee}
-              </span>
+
+            <div className="relative">
+              <select
+                id="assist-service"
+                data-testid="assist-service-select"
+                value={selectedService.id}
+                onChange={(e) => {
+                  triggerHaptic(hapticEnabled);
+                  handleFieldChange('serviceId', e.target.value);
+                }}
+                aria-invalid={!!errors.serviceId}
+                className="w-full h-[42px] pl-3 pr-9 rounded-xl bg-black border border-white/20 hover:border-amber-300/45 text-[12px] font-medium text-slate-100 appearance-none cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-amber-400 [color-scheme:dark]"
+              >
+                {FORM_SERVICE_OPTIONS.map((option) => (
+                  <option
+                    key={option.id}
+                    value={option.id}
+                    className="bg-black text-slate-100"
+                  >
+                    {option.label[lang]} — {option.fee}
+                  </option>
+                ))}
+              </select>
               <ChevronDown
-                className={`w-4 h-4 text-amber-300 shrink-0 transition-transform duration-200 ${
-                  serviceMenuOpen ? 'rotate-180' : ''
-                }`}
+                className="w-4 h-4 text-amber-300 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
                 aria-hidden="true"
               />
-            </button>
+            </div>
 
-            {serviceMenuOpen && (
-              <ul
-                role="listbox"
-                data-testid="assist-service-listbox"
-                aria-labelledby="assist-service-label"
-                className="absolute z-40 mt-1.5 w-full rounded-xl bg-black/95 backdrop-blur-2xl border border-white/20 shadow-[0_18px_40px_rgba(0,0,0,0.95)] p-1.5 space-y-1 max-h-64 overflow-y-auto"
+            {/* Selected Service Context + Direct Official Portal Link */}
+            <div className="rounded-xl bg-black/75 border border-white/12 px-2.5 py-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10.5px] text-slate-400 leading-tight">
+                  {lang === 'hi' ? 'चयनित सेवा संदर्भ' : 'Selected Service Context'}
+                </p>
+                <p
+                  data-testid="selected-service-context"
+                  className="text-[11.5px] font-semibold text-white leading-snug truncate"
+                >
+                  {selectedService.label[lang]} •{' '}
+                  <span className="text-amber-300 tabular-nums">{selectedService.fee}</span>
+                </p>
+              </div>
+
+              <a
+                href={selectedPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                }}
+                data-testid="open-official-portal-btn"
+                className="h-[34px] px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold text-[11.5px] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0"
               >
-                {FORM_SERVICE_OPTIONS.map((option) => {
-                  const isSelected = option.id === selectedService.id;
-                  return (
-                    <li key={option.id} role="option" aria-selected={isSelected}>
-                      <button
-                        type="button"
-                        data-testid={`assist-option-${option.id}`}
-                        onClick={() => {
-                          triggerHaptic(hapticEnabled);
-                          handleFieldChange('serviceId', option.id);
-                          setServiceMenuOpen(false);
-                        }}
-                        className={`w-full px-3 py-2 rounded-lg text-left text-[12px] flex items-center justify-between gap-2 transition-colors ${
-                          isSelected
-                            ? 'bg-amber-400/20 border border-amber-300/45 text-amber-100 font-semibold'
-                            : 'bg-black/60 hover:bg-white/10 border border-transparent text-slate-100'
-                        }`}
-                      >
-                        <span className="min-w-0 leading-snug">
-                          {option.label[lang]}{' '}
-                          <span className="text-amber-300 font-semibold whitespace-nowrap">
-                            — {option.fee}
-                          </span>
-                        </span>
-                        {isSelected && (
-                          <Check className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+                <span>{lang === 'hi' ? 'आधिकारिक पोर्टल खोलें' : 'Open Official Portal'}</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
 
             {errors.serviceId && (
               <p role="alert" className="mt-1 text-[11px] text-rose-300">
@@ -605,19 +581,30 @@ export const FormAssist: React.FC<FormAssistProps> = ({
         {(submittedMailto || submittedWhatsAppUrl) && (
           <div
             data-testid="form-assist-confirmation"
-            className="mt-3 rounded-xl bg-emerald-500/15 border border-emerald-400/35 p-3 text-[12px] text-emerald-100 space-y-2"
+            className="mt-3 rounded-xl bg-black/90 backdrop-blur-xl border border-emerald-400/45 p-3 text-[12px] text-emerald-100 space-y-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.8)]"
           >
             <div className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
+              <div className="min-w-0 flex-1 space-y-1">
                 <p className="font-semibold text-white text-[13px]">
                   {lang === 'hi'
                     ? `ऑर्डर तैयार है (${selectedService.fee})!`
                     : `Order Ready (${selectedService.fee})!`}
                 </p>
-                <p className="text-[11px] text-emerald-100/90 mt-0.5">
+                <p className="text-[11px] text-slate-300 leading-snug">
+                  <span className="text-slate-400">{lang === 'hi' ? 'सेवा: ' : 'Service: '}</span>
+                  <span className="font-semibold text-white">{selectedService.label[lang]}</span>{' '}
+                  <span className="text-amber-300 font-bold">({selectedService.fee})</span>
+                </p>
+                {values.notes.trim() && (
+                  <p className="text-[11px] text-slate-300 leading-snug break-words">
+                    <span className="text-slate-400">{lang === 'hi' ? 'नोट्स: ' : 'Notes: '}</span>
+                    <span className="text-slate-100">{values.notes.trim()}</span>
+                  </p>
+                )}
+                <p className="text-[11px] text-emerald-200/90">
                   {lang === 'hi'
-                    ? `आप सीधे ${SUPPORT_EMAIL} पर ईमेल या WhatsApp द्वारा ऑर्डर भेज सकते हैं।`
+                    ? `सीधे ${SUPPORT_EMAIL} पर ईमेल या WhatsApp द्वारा भेजें।`
                     : `Send directly to ${SUPPORT_EMAIL} via email or launch WhatsApp below.`}
                 </p>
               </div>
@@ -626,7 +613,8 @@ export const FormAssist: React.FC<FormAssistProps> = ({
               {submittedMailto && (
                 <a
                   href={submittedMailto}
-                  className="h-[38px] px-3 rounded-lg bg-amber-400 text-slate-950 font-semibold text-[12px] inline-flex items-center gap-1.5"
+                  data-testid="confirmation-mailto-btn"
+                  className="h-[38px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-[12px] inline-flex items-center gap-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{lang === 'hi' ? 'ईमेल खोलें' : 'Open Email App'}</span>

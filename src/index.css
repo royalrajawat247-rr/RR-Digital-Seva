@@ -79,20 +79,43 @@
 
 @keyframes rr-border-glow {
   0% {
-    border-color: rgba(56, 189, 248, 0.45);
-    box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.78), 0 0 18px rgba(56, 189, 248, 0.18), 0 0 1px rgba(56, 189, 248, 0.42);
+    border-color: rgba(56, 189, 248, 0.72);
+    box-shadow:
+      0 22px 44px -14px rgba(0, 0, 0, 0.86),
+      0 0 14px rgba(56, 189, 248, 0.34),
+      0 0 32px -4px rgba(192, 132, 252, 0.28),
+      inset 0 0 0 1px rgba(56, 189, 248, 0.24);
   }
-  50% {
-    border-color: rgba(192, 132, 252, 0.48);
-    box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.8), 0 0 22px rgba(192, 132, 252, 0.2), 0 0 1px rgba(192, 132, 252, 0.44);
+  33% {
+    border-color: rgba(192, 132, 252, 0.75);
+    box-shadow:
+      0 24px 48px -14px rgba(0, 0, 0, 0.88),
+      0 0 16px rgba(192, 132, 252, 0.38),
+      0 0 34px -4px rgba(251, 146, 60, 0.26),
+      inset 0 0 0 1px rgba(192, 132, 252, 0.26);
+  }
+  66% {
+    border-color: rgba(251, 146, 60, 0.72);
+    box-shadow:
+      0 22px 44px -14px rgba(0, 0, 0, 0.86),
+      0 0 15px rgba(251, 146, 60, 0.35),
+      0 0 32px -4px rgba(52, 211, 153, 0.26),
+      inset 0 0 0 1px rgba(251, 146, 60, 0.24);
   }
   100% {
-    border-color: rgba(251, 146, 60, 0.42);
-    box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.78), 0 0 18px rgba(251, 146, 60, 0.17), 0 0 1px rgba(251, 146, 60, 0.38);
+    border-color: rgba(52, 211, 153, 0.72);
+    box-shadow:
+      0 24px 48px -14px rgba(0, 0, 0, 0.88),
+      0 0 16px rgba(52, 211, 153, 0.36),
+      0 0 34px -4px rgba(56, 189, 248, 0.28),
+      inset 0 0 0 1px rgba(52, 211, 153, 0.24);
   }
 }
 
 .rr-glass-card {
+  background-color: rgba(10, 12, 18, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   will-change: transform, border-color, box-shadow;
   transition:
     transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -101,6 +124,9 @@
 }
 
 .rr-glass-glow {
+  background-color: rgba(10, 12, 18, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   will-change: border-color, box-shadow;
   transition:
     border-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -110,11 +136,11 @@
 @media (hover: hover) and (pointer: fine) {
   .rr-glass-card:hover {
     transform: translateY(-4px);
-    animation: rr-border-glow 3.6s ease-in-out infinite alternate;
+    animation: rr-border-glow 3.2s ease-in-out infinite alternate;
   }
 
   .rr-glass-glow:hover {
-    animation: rr-border-glow 3.6s ease-in-out infinite alternate;
+    animation: rr-border-glow 3.2s ease-in-out infinite alternate;
   }
 }
 
@@ -133,7 +159,7 @@
   .rr-glass-glow:hover {
     transform: none;
     animation: none;
-    border-color: rgba(192, 132, 252, 0.45);
+    border-color: rgba(192, 132, 252, 0.55);
   }
 }
 

@@ -1,13 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Check, Copy, Download, FileCheck2, Printer, X } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  FileCheck2,
+  Printer,
+  X,
+} from 'lucide-react';
 import { UP_MANDATORY_DOCUMENTS } from '../data/schemes';
 import { Language } from '../types';
 import {
   buildDocumentChecklistSummary,
-  buildPrintableDocumentChecklistHtml,
+  downloadDocumentChecklistSlip,
   formatDocumentChecklistSlipText,
 } from '../utils/documentChecklistSlip';
+
+const PUREPDF_SCANNER_URL = 'https://' + 'purepdf-offline-pdf-scan-72f70' + '.web.app/';
 
 interface DocumentChecklistCardProps {
   lang: Language;
@@ -24,12 +35,14 @@ export const DocumentChecklistCard: React.FC<DocumentChecklistCardProps> = ({
   const [slipOpen, setSlipOpen] = useState(false);
   const [applicantName, setApplicantName] = useState('');
   const [copiedSlip, setCopiedSlip] = useState(false);
+  const [downloadStatus, setDownloadStatus] = useState<'idle' | 'downloading' | 'done'>('idle');
   const [slipTimestamp, setSlipTimestamp] = useState(() => Date.now());
 
   const verifiedCount = useMemo(
     () => UP_MANDATORY_DOCUMENTS.filter((doc) => Boolean(checkedDocs[doc.id])).length,
     [checkedDocs]
   );
+  const allReady = verifiedCount === UP_MANDATORY_DOCUMENTS.length;
 
   const summary = useMemo(
     () => buildDocumentChecklistSummary(checkedDocs, lang, slipTimestamp, applicantName),
@@ -43,25 +56,24 @@ export const DocumentChecklistCard: React.FC<DocumentChecklistCardProps> = ({
   };
 
   const handlePrintPdf = () => {
-    window.print();
+    try {
+      window.print();
+    } catch {
+      void handleDownloadSlip();
+    }
   };
 
-  const handleDownloadSlip = () => {
-    const html = buildPrintableDocumentChecklistHtml(
-      checkedDocs,
-      lang,
-      slipTimestamp,
-      applicantName
-    );
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `rr-4-document-slip-${summary.code.toLowerCase()}.html`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const handleDownloadSlip = async () => {
+    const ts = Date.now();
+    setSlipTimestamp(ts);
+    setDownloadStatus('downloading');
+    try {
+      await downloadDocumentChecklistSlip(checkedDocs, lang, ts, applicantName);
+      setDownloadStatus('done');
+      setTimeout(() => setDownloadStatus('idle'), 2600);
+    } catch {
+      setDownloadStatus('idle');
+    }
   };
 
   const handleCopySlip = async () => {
@@ -156,6 +168,72 @@ export const DocumentChecklistCard: React.FC<DocumentChecklistCardProps> = ({
             );
           })}
         </div>
+
+        {/* Automatic 4/4 Completion Banner */}
+        <AnimatePresence initial={false}>
+          {allReady && (
+            <motion.div
+              data-testid="checklist-complete-banner"
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-xl bg-emerald-500/15 border border-emerald-400/45 p-3 space-y-2.5 shadow-[0_0_24px_rgba(16,185,129,0.16)]"
+            >
+              <div className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-bold text-emerald-100 leading-tight">
+                    {lang === 'hi'
+                      ? 'सभी 4 दस्तावेज़ तैयार — स्लिप अनलॉक'
+                      : 'All 4 documents ready — slip unlocked'}
+                  </p>
+                  <p className="text-[10.5px] text-emerald-200/80 mt-0.5">
+                    {lang === 'hi'
+                      ? 'तुरंत चेकलिस्ट स्लिप डाउनलोड करें या PurePDF स्कैनर से PDF बनाएं।'
+                      : 'Download your stamped slip directly or scan clean PDFs with PurePDF Scanner.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadSlip()}
+                  disabled={downloadStatus === 'downloading'}
+                  data-testid="banner-download-slip-btn"
+                  className="h-[38px] px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors shadow-md"
+                >
+                  {downloadStatus === 'done' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'स्लिप डाउनलोड हो गई!' : 'Slip Downloaded!'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'स्लिप डाउनलोड करें' : 'Download Slip'}</span>
+                    </>
+                  )}
+                </button>
+
+                <a
+                  href={PUREPDF_SCANNER_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                  }}
+                  data-testid="open-purepdf-scanner-btn"
+                  className="h-[38px] px-3 rounded-xl bg-black/70 hover:bg-black/90 border border-emerald-400/40 text-emerald-200 font-semibold text-[12px] inline-flex items-center justify-center gap-1.5 transition-colors"
+                >
+                  <span>{lang === 'hi' ? 'PurePDF स्कैनर खोलें' : 'Open PurePDF Scanner'}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="pt-1.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[10.5px] text-slate-400">
@@ -343,12 +421,22 @@ export const DocumentChecklistCard: React.FC<DocumentChecklistCardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={handleDownloadSlip}
+                  onClick={() => void handleDownloadSlip()}
+                  disabled={downloadStatus === 'downloading'}
                   data-testid="checklist-slip-download-btn"
                   className="h-[38px] px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{lang === 'hi' ? 'सेव (.html)' : 'Save Slip'}</span>
+                  {downloadStatus === 'done' ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'डाउनलोड हुआ' : 'Saved!'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{lang === 'hi' ? 'स्लिप डाउनलोड' : 'Download Slip'}</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"

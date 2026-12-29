@@ -8,7 +8,6 @@ import {
   addTrackerEntry,
   appendFormOrderLedger,
   buildPrintableReceiptHtml,
-  buildSampleDeadlineAlert,
   cycleOrderReceiptStatus,
   cycleTrackerStatus,
   DEFAULT_PREFERENCES,
@@ -320,16 +319,29 @@ test('evaluateSchemeEligibility matches citizens accurately based on age, income
   assert.ok(otherStateResult.aiAdvice.en.includes('Central Government schemes'));
 });
 
-test('buildSampleDeadlineAlert formats simulated WhatsApp and SMS deadline notices', () => {
-  const waAlert = buildSampleDeadlineAlert('whatsapp', 'en');
-  assert.ok(waAlert.directUrl.startsWith('https://wa.me/?text='));
-  assert.ok(waAlert.messageText.includes('UP e-District'));
-  assert.ok(waAlert.messageText.includes('days remaining'));
-
-  const smsAlert = buildSampleDeadlineAlert('sms', 'hi');
-  assert.ok(smsAlert.directUrl.startsWith('sms:?body='));
-  assert.ok(smsAlert.messageText.includes('UP ई-डिस्ट्रिक्ट'));
-  assert.ok(smsAlert.messageText.includes('दैनिक योजना डेडलाइन अलर्ट'));
+test('no fake or simulated deadline alert controls remain in src/', () => {
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (/\.(ts|tsx|js|jsx|css)$/.test(entry.name) && entry.name !== 'logic.test.ts') out.push(full);
+    }
+    return out;
+  };
+  const forbidden = [
+    'Send Test Alert',
+    'Simulated daily alerts active',
+    'Only 3 days remaining',
+    'buildSampleDeadlineAlert',
+    'Alert Channel:',
+  ];
+  for (const file of walk('src')) {
+    const content = fs.readFileSync(file, 'utf8');
+    for (const needle of forbidden) {
+      assert.ok(!content.includes(needle), `Found forbidden simulated alert string "${needle}" in ${file}`);
+    }
+  }
 });
 
 test('filterSchemes applies quizFilter cleanly alongside category and search query', () => {
@@ -429,4 +441,19 @@ test('documentChecklistSlip formats bilingual text slip and HTML-escaped printab
   assert.ok(html.includes('Verified ✓'));
   assert.ok(html.includes('Pending'));
   assert.ok(html.includes('2/4 Verified'));
+});
+
+test('FORM_SERVICE_OPTIONS maps all 6 services to their exact official portal URLs', () => {
+  const expected: Record<string, string> = {
+    'surya-mudra': 'https://pmsuryaghar.gov.in/',
+    'sarkari-exam': 'https://upsssc.gov.in/',
+    'ayushman-kisan': 'https://beneficiary.nha.gov.in/',
+    'edistrict-family': 'https://edistrict.up.gov.in/',
+    'rto-challan': 'https://parivahan.gov.in/',
+    'id-cards': 'https://voters.eci.gov.in/',
+  };
+  assert.equal(FORM_SERVICE_OPTIONS.length, 6);
+  for (const opt of FORM_SERVICE_OPTIONS) {
+    assert.equal(opt.portalUrl, expected[opt.id], `Mismatch portalUrl for ${opt.id}`);
+  }
 });
